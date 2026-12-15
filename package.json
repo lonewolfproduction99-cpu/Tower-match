@@ -1,0 +1,19 @@
+{
+  "name": "grid-sentinel",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Sci-fi match-3 tower combat game for mobile portrait (working title)",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "phaser": "3.90.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.4"
+  }
+}

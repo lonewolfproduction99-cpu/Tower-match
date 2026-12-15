@@ -1,0 +1,273 @@
+{
+  "Board": {
+    "Rows": 7,
+    "Cols": 7
+  },
+  "Balance": {
+    "Match4Mult": 1.5,
+    "CrossMult": 1.75,
+    "Match5Mult": 2.0,
+    "CascadeStep": 0.25,
+    "BlastGemMult": 1.0,
+    "ShieldCapOfMaxHp": 0.5,
+    "ThermalNow": 0.6,
+    "ThermalBurnPerTurn": 0.2,
+    "ThermalBurnTurns": 2,
+    "EmpCountdownCapExtra": 2,
+    "TowerMaxHp": 120
+  },
+  "DamageTypes": {
+    "kinetic": {
+      "Name": "Kinetic",
+      "Color": "#4ade80"
+    },
+    "energy": {
+      "Name": "Energy",
+      "Color": "#facc15"
+    },
+    "thermal": {
+      "Name": "Thermal",
+      "Color": "#c084fc"
+    }
+  },
+  "Traits": {
+    "plated": {
+      "Name": "Plated",
+      "kinetic": 0.5,
+      "energy": 1,
+      "thermal": 1.5
+    },
+    "shielded": {
+      "Name": "Shielded",
+      "kinetic": 1,
+      "energy": 1.5,
+      "thermal": 0.5
+    },
+    "organic": {
+      "Name": "Organic",
+      "kinetic": 1.5,
+      "energy": 0.5,
+      "thermal": 1
+    }
+  },
+  "Modules": [
+    {
+      "id": "repair",
+      "Name": "Repair Drones",
+      "Color": "red",
+      "Hex": "#ef4444",
+      "Shape": "cross",
+      "Kind": "heal",
+      "Power": 2
+    },
+    {
+      "id": "shield",
+      "Name": "Shield Projector",
+      "Color": "blue",
+      "Hex": "#3b82f6",
+      "Shape": "hex",
+      "Kind": "shield",
+      "Power": 3
+    },
+    {
+      "id": "laser",
+      "Name": "Pulse Laser",
+      "Color": "yellow",
+      "Hex": "#facc15",
+      "Shape": "diamond",
+      "Kind": "damage",
+      "Type": "energy",
+      "Power": 6
+    },
+    {
+      "id": "cannon",
+      "Name": "Autocannon",
+      "Color": "green",
+      "Hex": "#22c55e",
+      "Shape": "square",
+      "Kind": "damage",
+      "Type": "kinetic",
+      "Power": 6
+    },
+    {
+      "id": "plasma",
+      "Name": "Plasma Torch",
+      "Color": "purple",
+      "Hex": "#a855f7",
+      "Shape": "triangle",
+      "Kind": "damage",
+      "Type": "thermal",
+      "Power": 6
+    },
+    {
+      "id": "emp",
+      "Name": "EMP Emitter",
+      "Color": "pink",
+      "Hex": "#f472b6",
+      "Shape": "ring",
+      "Kind": "emp",
+      "Power": 1
+    }
+  ],
+  "DefaultLoadout": [
+    "repair",
+    "shield",
+    "laser",
+    "cannon",
+    "plasma"
+  ],
+  "LoadoutSlots": 5,
+  "Enemies": {
+    "swarmling": {
+      "Name": "Swarmling",
+      "Hp": 260,
+      "Traits": [
+        "organic"
+      ],
+      "Hex": "#84cc16",
+      "Intents": [
+        {
+          "Type": "strike",
+          "Value": 22,
+          "Wind": 2
+        },
+        {
+          "Type": "strike",
+          "Value": 25,
+          "Wind": 2
+        }
+      ]
+    },
+    "walker": {
+      "Name": "Plated Walker",
+      "Hp": 380,
+      "Traits": [
+        "plated"
+      ],
+      "Hex": "#94a3b8",
+      "Intents": [
+        {
+          "Type": "strike",
+          "Value": 29,
+          "Wind": 3
+        },
+        {
+          "Type": "scrap",
+          "Value": 4,
+          "Wind": 2
+        },
+        {
+          "Type": "heavy",
+          "Value": 72,
+          "Wind": 4
+        }
+      ]
+    },
+    "drone": {
+      "Name": "Barrier Drone",
+      "Hp": 320,
+      "Traits": [
+        "shielded"
+      ],
+      "Hex": "#38bdf8",
+      "Intents": [
+        {
+          "Type": "strike",
+          "Value": 23,
+          "Wind": 2
+        },
+        {
+          "Type": "repair",
+          "Value": 40,
+          "Wind": 3
+        }
+      ]
+    },
+    "brute": {
+      "Name": "Hive Brute",
+      "Hp": 560,
+      "Traits": [
+        "organic",
+        "plated"
+      ],
+      "Hex": "#d97706",
+      "Intents": [
+        {
+          "Type": "strike",
+          "Value": 32,
+          "Wind": 3
+        },
+        {
+          "Type": "heavy",
+          "Value": 86,
+          "Wind": 4
+        },
+        {
+          "Type": "scrap",
+          "Value": 5,
+          "Wind": 2
+        }
+      ]
+    },
+    "colossus": {
+      "Name": "Siege Colossus",
+      "Hp": 1100,
+      "Traits": [
+        "plated",
+        "shielded"
+      ],
+      "Hex": "#e11d48",
+      "Boss": true,
+      "PhaseAt": 0.5,
+      "Phase2Traits": [
+        "organic"
+      ],
+      "Intents": [
+        {
+          "Type": "strike",
+          "Value": 32,
+          "Wind": 2
+        },
+        {
+          "Type": "scrap",
+          "Value": 6,
+          "Wind": 2
+        },
+        {
+          "Type": "heavy",
+          "Value": 99,
+          "Wind": 4
+        },
+        {
+          "Type": "repair",
+          "Value": 60,
+          "Wind": 3
+        }
+      ]
+    }
+  },
+  "Stages": [
+    {
+      "Name": "Outpost Perimeter",
+      "Enemies": [
+        "swarmling",
+        "swarmling",
+        "walker"
+      ]
+    },
+    {
+      "Name": "Relay Ridge",
+      "Enemies": [
+        "drone",
+        "walker",
+        "brute"
+      ]
+    },
+    {
+      "Name": "The Colossus",
+      "Enemies": [
+        "colossus"
+      ]
+    }
+  ]
+}

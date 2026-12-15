@@ -1,0 +1,6 @@
+{
+  "_note": "Source of every shipped art/sound file. source: owner | third-party | placeholder. First matching pattern wins. No generative AI in shipped content.",
+  "entries": [
+    { "pattern": "src/scenes/BootScene.js (code-drawn textures)", "source": "placeholder", "notes": "Gems, junk, specials, tower and enemies are drawn in code until real art arrives." }
+  ]
+}
