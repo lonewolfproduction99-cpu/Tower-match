@@ -65,7 +65,7 @@ export class LoadoutScene extends Phaser.Scene {
     });
 
     this.deploy = button(this, W / 2, H - 120, 420, 96, 'DEPLOY', () => {
-      localStorage.setItem(KEY, JSON.stringify([...this.picked]));
+      try { localStorage.setItem(KEY, JSON.stringify([...this.picked])); } catch (e) { /* storage blocked: fine */ }
       this.scene.start('Battle', { stage: this.stage, loadout: data.Modules.filter((m) => this.picked.has(m.id)).map((m) => m.id) });
     });
     this.deploy.setData('tag', 'deploy');
