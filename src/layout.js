@@ -21,13 +21,19 @@ export function configure(screenW, screenH) {
   return H;
 }
 
-export const FONT = 'Arial, Helvetica, sans-serif';
+export const FONT = '"Lilita One", Arial, sans-serif';
+export const INK = '#353541'; // the art's outline colour
+export const INK_HEX = 0x353541;
 
 export const hex = (s) => parseInt(s.replace('#', ''), 16);
 
-export function text(scene, x, y, str, size = 24, color = '#e5e7eb', opts = {}) {
+// Cartoon text: Lilita One with the art's dark outline.
+export function text(scene, x, y, str, size = 24, color = '#ffffff', opts = {}) {
   return scene.add
-    .text(x, y, str, { fontFamily: FONT, fontSize: `${size}px`, color, fontStyle: 'bold', align: 'center', ...opts })
+    .text(x, y, str, {
+      fontFamily: FONT, fontSize: `${size}px`, color, align: 'center',
+      stroke: INK, strokeThickness: Math.max(3, Math.round(size / 5)), ...opts,
+    })
     .setOrigin(0.5);
 }
 
@@ -37,28 +43,31 @@ export function tweenP(scene, cfg) {
 
 export const wait = (scene, ms) => new Promise((r) => scene.time.delayedCall(ms, r));
 
-// A simple rounded button. Returns the container; set .enabled to grey it out.
-export function button(scene, x, y, w, h, label, onTap, color = 0x2563eb) {
+// A 9-slice panel from the UI pack.
+export function panel(scene, x, y, w, h, key = 'panel', tint) {
+  const p = scene.add.nineslice(x, y, key, null, w, h, 24, 24, 24, 24);
+  if (tint !== undefined) p.setTint(tint);
+  return p;
+}
+
+// A chunky button from the UI pack. color: blue | green | red | yellow | grey.
+export function button(scene, x, y, w, h, label, onTap, color = 'blue') {
   const c = scene.add.container(x, y);
-  const bg = scene.add.graphics();
-  const draw = (fill) => {
-    bg.clear();
-    bg.fillStyle(fill, 1).fillRoundedRect(-w / 2, -h / 2, w, h, 14);
-    bg.lineStyle(3, 0xffffff, 0.25).strokeRoundedRect(-w / 2, -h / 2, w, h, 14);
-  };
-  draw(color);
-  const t = text(scene, 0, 0, label, 30);
+  const bg = scene.add.nineslice(0, 0, `btn_${color}`, null, w, h, 28, 28, 28, 36);
+  const t = text(scene, 0, -4, label, Math.round(h * 0.38));
   c.add([bg, t]);
   c.setSize(w, h).setInteractive({ useHandCursor: true });
   c.enabled = true;
   c.setEnabled = (on) => {
     c.enabled = on;
-    draw(on ? color : 0x374151);
-    t.setAlpha(on ? 1 : 0.5);
+    bg.setTexture(on ? `btn_${color}` : 'btn_grey');
+    t.setAlpha(on ? 1 : 0.6);
   };
+  c.on('pointerdown', () => c.enabled && scene.tweens.add({ targets: c, scale: 0.94, duration: 60 }));
+  c.on('pointerout', () => c.setScale(1));
   c.on('pointerup', () => {
+    c.setScale(1);
     if (!c.enabled) return;
-    scene.tweens.add({ targets: c, scale: 0.94, yoyo: true, duration: 70 });
     onTap();
   });
   return c;

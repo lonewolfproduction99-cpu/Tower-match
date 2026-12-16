@@ -19,7 +19,7 @@
   "DamageTypes": {
     "kinetic": {
       "Name": "Kinetic",
-      "Color": "#4ade80"
+      "Color": "#84cc16"
     },
     "energy": {
       "Name": "Energy",
@@ -27,7 +27,7 @@
     },
     "thermal": {
       "Name": "Thermal",
-      "Color": "#c084fc"
+      "Color": "#fb923c"
     }
   },
   "Traits": {
@@ -55,8 +55,7 @@
       "id": "repair",
       "Name": "Repair Drones",
       "Color": "red",
-      "Hex": "#ef4444",
-      "Shape": "cross",
+      "Hex": "#dc2626",
       "Kind": "heal",
       "Power": 2
     },
@@ -64,17 +63,15 @@
       "id": "shield",
       "Name": "Shield Projector",
       "Color": "blue",
-      "Hex": "#3b82f6",
-      "Shape": "hex",
+      "Hex": "#0ea5e9",
       "Kind": "shield",
-      "Power": 3
+      "Power": 4
     },
     {
       "id": "laser",
       "Name": "Pulse Laser",
       "Color": "yellow",
       "Hex": "#facc15",
-      "Shape": "diamond",
       "Kind": "damage",
       "Type": "energy",
       "Power": 6
@@ -83,8 +80,7 @@
       "id": "cannon",
       "Name": "Autocannon",
       "Color": "green",
-      "Hex": "#22c55e",
-      "Shape": "square",
+      "Hex": "#65a30d",
       "Kind": "damage",
       "Type": "kinetic",
       "Power": 6
@@ -92,9 +88,8 @@
     {
       "id": "plasma",
       "Name": "Plasma Torch",
-      "Color": "purple",
-      "Hex": "#a855f7",
-      "Shape": "triangle",
+      "Color": "orange",
+      "Hex": "#f97316",
       "Kind": "damage",
       "Type": "thermal",
       "Power": 6
@@ -103,8 +98,7 @@
       "id": "emp",
       "Name": "EMP Emitter",
       "Color": "pink",
-      "Hex": "#f472b6",
-      "Shape": "ring",
+      "Hex": "#ec4899",
       "Kind": "emp",
       "Power": 1
     }
@@ -119,12 +113,12 @@
   "LoadoutSlots": 5,
   "Enemies": {
     "swarmling": {
-      "Name": "Swarmling",
+      "Name": "Spike Slime",
       "Hp": 260,
       "Traits": [
         "organic"
       ],
-      "Hex": "#84cc16",
+      "Hex": "#34d399",
       "Intents": [
         {
           "Type": "strike",
@@ -136,10 +130,18 @@
           "Value": 25,
           "Wind": 2
         }
-      ]
+      ],
+      "Art": {
+        "Frames": [
+          "swarmling_walk_a",
+          "swarmling_walk_b"
+        ],
+        "Fps": 4,
+        "Height": 150
+      }
     },
     "walker": {
-      "Name": "Plated Walker",
+      "Name": "Crawler Bot",
       "Hp": 380,
       "Traits": [
         "plated"
@@ -161,15 +163,23 @@
           "Value": 72,
           "Wind": 4
         }
-      ]
+      ],
+      "Art": {
+        "Frames": [
+          "walker_a",
+          "walker_b"
+        ],
+        "Fps": 6,
+        "Height": 175
+      }
     },
     "drone": {
-      "Name": "Barrier Drone",
+      "Name": "Saucer Drone",
       "Hp": 320,
       "Traits": [
         "shielded"
       ],
-      "Hex": "#38bdf8",
+      "Hex": "#60a5fa",
       "Intents": [
         {
           "Type": "strike",
@@ -181,16 +191,24 @@
           "Value": 40,
           "Wind": 3
         }
-      ]
+      ],
+      "Art": {
+        "Frames": [
+          "drone"
+        ],
+        "Fps": 1,
+        "Height": 165,
+        "Hover": 120
+      }
     },
     "brute": {
-      "Name": "Hive Brute",
+      "Name": "Block Brute",
       "Hp": 560,
       "Traits": [
         "organic",
         "plated"
       ],
-      "Hex": "#d97706",
+      "Hex": "#34d399",
       "Intents": [
         {
           "Type": "strike",
@@ -207,16 +225,26 @@
           "Value": 5,
           "Wind": 2
         }
-      ]
+      ],
+      "Art": {
+        "Frames": [
+          "brute_walk_a",
+          "brute_rest",
+          "brute_walk_b",
+          "brute_rest"
+        ],
+        "Fps": 4,
+        "Height": 200
+      }
     },
     "colossus": {
       "Name": "Siege Colossus",
-      "Hp": 1100,
+      "Hp": 1400,
       "Traits": [
         "plated",
         "shielded"
       ],
-      "Hex": "#e11d48",
+      "Hex": "#f97316",
       "Boss": true,
       "PhaseAt": 0.5,
       "Phase2Traits": [
@@ -243,7 +271,24 @@
           "Value": 60,
           "Wind": 3
         }
-      ]
+      ],
+      "Art": {
+        "Frames": [
+          "colossus_a",
+          "colossus_b"
+        ],
+        "Fps": 5,
+        "Height": 260
+      },
+      "Phase2Name": "Colossus Pilot",
+      "Phase2Art": {
+        "Frames": [
+          "colossus_pilot"
+        ],
+        "Fps": 1,
+        "Height": 190,
+        "Hover": 140
+      }
     }
   },
   "Stages": [
@@ -253,7 +298,8 @@
         "swarmling",
         "swarmling",
         "walker"
-      ]
+      ],
+      "Bg": "hills"
     },
     {
       "Name": "Relay Ridge",
@@ -261,13 +307,15 @@
         "drone",
         "walker",
         "brute"
-      ]
+      ],
+      "Bg": "desert"
     },
     {
       "Name": "The Colossus",
       "Enemies": [
         "colossus"
-      ]
+      ],
+      "Bg": "mushrooms"
     }
   ]
 }

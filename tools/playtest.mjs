@@ -43,7 +43,7 @@ const at = (x, y) => [box.x + x * k, box.y + y * k];
 const tap = async (x, y) => { await page.mouse.click(...at(x, y)); await page.waitForTimeout(120); };
 
 // Swap EMP in for Plasma to prove the loadout toggles, then swap back, then deploy.
-const cardPos = (i) => [190 + (i % 2) * 340, 650 + Math.floor(i / 2) * 150];
+const cardPos = (i) => [190 + (i % 2) * 340, 690 + Math.floor(i / 2) * 138];
 await tap(...cardPos(4)); // plasma off
 await tap(...cardPos(5)); // emp on
 await tap(...cardPos(5)); // emp off
@@ -51,6 +51,16 @@ await tap(...cardPos(4)); // plasma on
 const GH = await page.evaluate(() => window.GS.layout.H);
 await tap(360, GH - 120);
 await page.waitForFunction(() => window.GS?.game?.scene?.isActive('Battle'));
+if (process.env.STAGE) {
+  // Jump straight to a later stage (state setup only; play still uses real input).
+  await page.evaluate((s) => window.GS.game.scene.getScene('Battle').scene.restart({ stage: s, loadout: ['repair', 'shield', 'laser', 'cannon', 'plasma'] }), +process.env.STAGE);
+  await page.waitForTimeout(300);
+  await page.waitForFunction(() => window.GS.battle?.scene?.isActive());
+}
+if (process.env.BOSS_HALF) {
+  // Put the boss just above its phase-2 line so the phase change shows up in a few moves.
+  await page.evaluate(() => { const e = window.GS.battle.battle.enemy; e.hp = e.maxHp * 0.52; window.GS.battle.drawBars(); });
+}
 await page.waitForTimeout(500);
 await page.screenshot({ path: `${out}/2_battle_start.png` });
 
@@ -88,7 +98,7 @@ for (let i = 0; i < MAX_MOVES; i++) {
   if (after.moves === last.moves && !after.busy) throw new Error(`move ${i} not taken: ${mv}`);
   moves++;
   if (process.env.TRACE) console.log(i, JSON.stringify(last.enemy), JSON.stringify(last.tower));
-  if (i === 2 || i === 12) await page.screenshot({ path: `${out}/3_mid_${++shots}.png` });
+  if (i === 2 || i === 12 || i === 30) await page.screenshot({ path: `${out}/3_mid_${++shots}.png` });
 }
 await page.waitForFunction(() => !window.GS.battle.busy, null, { timeout: 15000 });
 last = await page.evaluate(() => window.GS.battle.debugState());

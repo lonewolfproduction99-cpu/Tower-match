@@ -1,7 +1,6 @@
-# Grid Sentinel: game design (draft 1)
+# Tower Match: game design (draft 2)
 
-> "Grid Sentinel" is a working title. Rename freely before release. Check the name is
-> free on the stores and Playgama first.
+> Check the name is free on the stores and Playgama before release.
 
 ## Pitch
 
@@ -54,12 +53,12 @@ for colour-blind players.
 
 | Module | Gem | Kind | Effect (per gem, before multipliers) |
 |---|---|---|---|
-| Repair Drones | red cross | heal | +4 HP |
-| Shield Projector | blue hexagon | shield | +5 shield (capped at 50% of max HP) |
-| Pulse Laser | yellow diamond | **Energy** damage | 6 |
+| Repair Drones | red heart | heal | +2 HP |
+| Shield Projector | blue pentagon | shield | +4 shield (capped at 50% of max HP) |
+| Pulse Laser | yellow star | **Energy** damage | 6 |
 | Autocannon | green square | **Kinetic** damage | 6 |
-| Plasma Torch | purple triangle | **Thermal** damage | 60% now, then 20% burn for 2 enemy turns |
-| EMP Emitter | pink ring | control | match 3: +1 enemy countdown; match 4: +2; match 5: stun (it skips its next action) |
+| Plasma Torch | orange triangle | **Thermal** damage | 60% now, then 20% burn for 2 enemy turns |
+| EMP Emitter | pink circle | control | match 3: +1 enemy countdown; match 4: +2; match 5: stun (it skips its next action) |
 
 Later unlocks, one new module per sector:
 
@@ -138,11 +137,27 @@ per fight.
 - **Playgama Bridge:** to be added the same way as in Last Knight (boot waits for the
   Bridge, storage goes through it).
 
-## Art rule
+## Art
 
-No generative AI in anything players see or hear, the same rule as Last Knight. The
-prototype draws placeholder shapes in code and says **PLACEHOLDER ART** on screen. Every
-shipped file is recorded in `art/asset_sources.json` (owner, third-party or placeholder).
+Cartoon style: thick dark outlines, flat bright colours, daytime alien worlds.
+
+- **The rule:** no generative AI in anything players see or hear, the same rule as Last
+  Knight.
+- **Current art:** Kenney's CC0 packs (human-made). `tools/art/build_art.py` builds
+  `public/assets/` from `art/third_party/`. It renders the SVGs, cuts sprites out of the
+  vector sheets, and adds the shared dark outline to the flat packs so everything matches.
+- **Records:** every shipped file is listed in `art/asset_sources.json`, and
+  `tools/check_assets.py --release` checks it.
+- **Cast:**
+  - Tower: industrial parts, one module bay per equipped gem.
+  - Commander: a green alien on the tower deck. Jumps on heals and kills, flinches when
+    hit.
+  - Enemies: Spike Slime, Crawler Bot, Saucer Drone, Block Brute, and the Siege Colossus.
+    At half HP the Colossus's shell breaks and the pilot flies on in a pink UFO with new
+    weaknesses.
+- **Stage landscapes:** hills, desert, mushrooms.
+- **Replacing art:** your own art can replace any sprite with the same key. Put the source
+  in `art/`, add an `owner` entry, and rebuild.
 
 ## Open questions
 

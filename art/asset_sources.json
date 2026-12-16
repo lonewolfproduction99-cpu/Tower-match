@@ -1,6 +1,34 @@
 {
-  "_note": "Source of every shipped art/sound file. source: owner | third-party | placeholder. First matching pattern wins. No generative AI in shipped content.",
+  "_note": "Source of every shipped art/sound/font file. source: owner | third-party | placeholder. First matching pattern wins. No generative AI in shipped content (owner's rule). public/assets is built from art/third_party by tools/art/build_art.py (crop, resize, flip, outline only).",
+  "packs": {
+    "kenney_puzzle_pack_2": { "author": "Kenney (kenney.nl)", "licence": "CC0 1.0", "url": "https://opengameart.org/content/puzzle-pack-2-795-assets" },
+    "kenney_new_platformer_pack": { "author": "Kenney (kenney.nl)", "licence": "CC0 1.0", "url": "https://opengameart.org/content/new-platformer-pack" },
+    "kenney_robot_pack": { "author": "Kenney (kenney.nl)", "licence": "CC0 1.0", "url": "https://opengameart.org/content/robot-pack" },
+    "kenney_alien_ufo_pack": { "author": "Kenney (kenney.nl)", "licence": "CC0 1.0", "url": "https://opengameart.org/content/alien-ufo-pack" },
+    "kenney_industrial_pack": { "author": "Kenney (kenney.nl)", "licence": "CC0 1.0", "url": "https://opengameart.org/content/platformer-pack-industrial-100" },
+    "kenney_ui_pack": { "author": "Kenney (kenney.nl)", "licence": "CC0 1.0", "url": "https://opengameart.org/content/ui-pack" },
+    "lilita_one": { "author": "Juan Montoreano", "licence": "SIL OFL 1.1", "url": "https://fonts.google.com/specimen/Lilita+One" }
+  },
   "entries": [
-    { "pattern": "src/scenes/BootScene.js (code-drawn textures)", "source": "placeholder", "notes": "Gems, junk, specials, tower and enemies are drawn in code until real art arrives." }
+    { "pattern": "public/assets/gem_junk.png", "source": "third-party", "pack": "kenney_industrial_pack" },
+    { "pattern": "public/assets/gem_*.png", "source": "third-party", "pack": "kenney_puzzle_pack_2" },
+    { "pattern": "public/assets/fx_*.png", "source": "third-party", "pack": "kenney_puzzle_pack_2" },
+    { "pattern": "public/assets/swarmling_*.png", "source": "third-party", "pack": "kenney_new_platformer_pack" },
+    { "pattern": "public/assets/brute_*.png", "source": "third-party", "pack": "kenney_new_platformer_pack" },
+    { "pattern": "public/assets/cmd_*.png", "source": "third-party", "pack": "kenney_new_platformer_pack" },
+    { "pattern": "public/assets/bg*.png", "source": "third-party", "pack": "kenney_new_platformer_pack" },
+    { "pattern": "public/assets/walker_*.png", "source": "third-party", "pack": "kenney_robot_pack" },
+    { "pattern": "public/assets/colossus_pilot.png", "source": "third-party", "pack": "kenney_alien_ufo_pack" },
+    { "pattern": "public/assets/colossus_*.png", "source": "third-party", "pack": "kenney_robot_pack" },
+    { "pattern": "public/assets/drone.png", "source": "third-party", "pack": "kenney_alien_ufo_pack" },
+    { "pattern": "public/assets/shield_dome.png", "source": "third-party", "pack": "kenney_alien_ufo_pack" },
+    { "pattern": "public/assets/beam_*.png", "source": "third-party", "pack": "kenney_alien_ufo_pack" },
+    { "pattern": "public/assets/burst_*.png", "source": "third-party", "pack": "kenney_alien_ufo_pack" },
+    { "pattern": "public/assets/ring_*.png", "source": "third-party", "pack": "kenney_alien_ufo_pack" },
+    { "pattern": "public/assets/tw_*.png", "source": "third-party", "pack": "kenney_industrial_pack" },
+    { "pattern": "public/assets/btn_*.png", "source": "third-party", "pack": "kenney_ui_pack" },
+    { "pattern": "public/assets/panel*.png", "source": "third-party", "pack": "kenney_ui_pack" },
+    { "pattern": "public/assets/icon_*.png", "source": "third-party", "pack": "kenney_ui_pack" },
+    { "pattern": "node_modules/@fontsource/lilita-one/files/*", "source": "third-party", "pack": "lilita_one" }
   ]
 }
