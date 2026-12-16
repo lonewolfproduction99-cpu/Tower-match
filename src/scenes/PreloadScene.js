@@ -9,9 +9,9 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   preload() {
-    const bar = this.add.rectangle(W / 2 - 200, H / 2 + 40, 0, 28, 0x4ade80).setOrigin(0, 0.5);
+    const bar = this.add.rectangle(W / 2 - 200, H / 2 + 40, 0, 28, 0xf97316).setOrigin(0, 0.5);
     this.add.rectangle(W / 2, H / 2 + 40, 404, 34).setStrokeStyle(4, INK_HEX);
-    text(this, W / 2, H / 2 - 40, 'TOWER MATCH', 64, '#fde047');
+    text(this, W / 2, H / 2 - 40, 'TOWER MATCH', 64, '#fdba74');
     this.load.on('progress', (p) => (bar.width = 400 * p));
     for (const [key, url] of Object.entries(manifest)) this.load.image(key, url);
   }

@@ -21,19 +21,23 @@ node tools/playtest.mjs out 40   # headless play-test with real swipes, screensh
 
 ## Status
 
-A playable prototype in a cartoon style built from Kenney's CC0 art. It has:
+A playable prototype with a dark, post-apocalyptic kaiju theme. The kaiju, weapons, tower
+and ruined city are human-made Sketchfab models (CC BY 4.0) rendered in Blender. It has:
 
-- a loadout screen;
-- 3 stages (hills, desert, mushrooms);
-- a boss whose pilot ejects in phase 2;
+- a loadout screen where you arm 5 of 6 defence systems; each one is mounted on the tower;
+- 3 stages (Outer Districts, Dead Harbor, Ground Zero), each with its own sky;
+- the Scourger boss, which turns enraged in phase 2 with new weaknesses;
 - special gems (line, bomb, nova);
 - junk crates thrown onto the board;
-- burn, plus EMP delay and stun.
+- burn, plus EMP delay and stun;
+- an in-game credits screen for every CC-BY author.
 
 ## Art
 
 ```bash
-npm run art                              # rebuild public/assets from art/third_party
+python3 tools/art/fetch_models.py        # download the Sketchfab models (needs a Sketchfab token)
+python3 tools/art/render_3d.py           # render them into art/renders/ (needs `pip install bpy`)
+npm run art                              # rebuild public/assets from art/third_party and art/renders
 python3 tools/check_assets.py --release  # every shipped file must have a human-made source
 ```
 

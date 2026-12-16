@@ -1,0 +1,11 @@
+Model Information:
+* title:	Creature "Wrecker"
+* source:	https://sketchfab.com/3d-models/creature-wrecker-b28e112b6cd9420f92b2940cc32144c9
+* author:	ImADefaultCube117 (https://sketchfab.com/20193dd085)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Creature "Wrecker"" (https://sketchfab.com/3d-models/creature-wrecker-b28e112b6cd9420f92b2940cc32144c9) by ImADefaultCube117 (https://sketchfab.com/20193dd085) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

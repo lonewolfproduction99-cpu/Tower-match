@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import '@fontsource/lilita-one/latin-400.css';
+import '@fontsource/russo-one/latin-400.css';
+import '@fontsource/black-ops-one/latin-400.css';
 import { PreloadScene } from './scenes/PreloadScene.js';
 import { LoadoutScene } from './scenes/LoadoutScene.js';
 import { BattleScene } from './scenes/BattleScene.js';
@@ -13,7 +14,7 @@ function start() {
     parent: 'game',
     width: W,
     height: H,
-    backgroundColor: '#1b2340',
+    backgroundColor: '#0b0d12',
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { activePointers: 2 },
     scene: [PreloadScene, LoadoutScene, BattleScene],
@@ -22,8 +23,8 @@ function start() {
   window.GS = { game, layout: { W, H } };
 }
 
-// Phaser draws text once, so the cartoon font must be ready first (give up after 3 s).
+// Phaser draws text once, so the fonts must be ready first (give up after 3 s).
 Promise.race([
-  document.fonts.load('40px "Lilita One"'),
+  Promise.all([document.fonts.load('40px "Russo One"'), document.fonts.load('40px "Black Ops One"')]),
   new Promise((r) => setTimeout(r, 3000)),
 ]).finally(start);

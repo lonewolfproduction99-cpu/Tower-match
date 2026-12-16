@@ -1,8 +1,8 @@
 """Builds the game's sprites in public/assets/ from the third-party sources in art/third_party/.
 
-Every source here is human-made (Kenney, CC0). This script only crops, resizes, flips
-and adds the shared dark outline, so that the flat packs match the outlined ones.
-Nothing is generated.
+Every source here is human-made: Kenney (CC0), game-icons.net (CC-BY 3.0) and the
+Sketchfab models (CC-BY 4.0) that tools/art/render_3d.py renders into art/renders/.
+This script only crops, resizes, tints and layers them. Nothing is generated.
 
     python3 tools/art/build_art.py
 
@@ -17,7 +17,7 @@ import sys
 import tempfile
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 from scipy import ndimage
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -25,80 +25,54 @@ TP = os.path.join(ROOT, 'art', 'third_party')
 OUT = os.path.join(ROOT, 'public', 'assets')
 OUTLINE = (53, 53, 65, 255)  # the New Platformer Pack's outline colour
 
-NP = 'kenney_new_platformer_pack'
 PZ = 'kenney_puzzle_pack_2'
-RB = 'kenney_robot_pack'
 UFO = 'kenney_alien_ufo_pack'
-IND = 'kenney_industrial_pack'
 UI = 'kenney_ui_pack'
+GI = 'game_icons'
+REN = os.path.join(ROOT, 'art', 'renders')  # Blender renders of the Sketchfab models (render_3d.py)
+
+# Board gems: a dark Kenney tile, tinted, with a glowing game-icons.net glyph.
+GEMS = {
+    'red': ('lorc/auto-repair.svg', '#ef4444'),
+    'blue': ('lorc/energy-shield.svg', '#38bdf8'),
+    'yellow': ('lorc/laser-blast.svg', '#facc15'),
+    'green': ('delapouite/heavy-bullets.svg', '#84cc16'),
+    'orange': ('delapouite/flamethrower.svg', '#f97316'),
+    'pink': ('lorc/radar-sweep.svg', '#e879f9'),
+    'junk': ('delapouite/cargo-crate.svg', '#78716c'),
+}
 
 # key: (pack, source path, options). Options:
 #   size: longest side in px  | height: height in px | outline: px of dark outline
-#   flip: mirror horizontally | vector: render this SVG (or 'robots'/'ufos' sheet crop)
+#   flip: mirror horizontally | vector: render this SVG
+#   render: a PNG from art/renders | group: frames that share one crop box
 SPRITES = {
-    # Board gems (Puzzle Pack II, outlined tiles).
-    'gem_red': (PZ, 'PNG/Tiles red/tileRed_36.png', {'size': 150}),
-    'gem_blue': (PZ, 'PNG/Tiles blue/tileBlue_29.png', {'size': 150}),
-    'gem_yellow': (PZ, 'PNG/Tiles yellow/tileYellow_32.png', {'size': 150}),
-    'gem_green': (PZ, 'PNG/Tiles green/tileGreen_27.png', {'size': 150}),
-    'gem_orange': (PZ, 'PNG/Tiles orange/tileOrange_31.png', {'size': 150}),
-    'gem_pink': (PZ, 'PNG/Tiles pink/tilePink_35.png', {'size': 150}),
-    'gem_junk': (IND, 'PNG/Retina/platformIndustrial_057.png', {'size': 150, 'outline': 5}),
     # Particles and special-gem marks.
     **{f'fx_white_{i}': (PZ, f'PNG/Particles white/particleWhite_{i}.png', {}) for i in range(1, 8)},
     **{f'fx_yellow_{i}': (PZ, f'PNG/Particles yellow/particleYellow_{i}.png', {}) for i in range(1, 8)},
-    # Enemies. Facing left (toward the tower).
-    'swarmling_rest': (NP, 'Vector/Enemies/slime_spike_rest.svg', {'vector': 1, 'height': 230}),
-    'swarmling_walk_a': (NP, 'Vector/Enemies/slime_spike_walk_a.svg', {'vector': 1, 'height': 230}),
-    'swarmling_walk_b': (NP, 'Vector/Enemies/slime_spike_walk_b.svg', {'vector': 1, 'height': 230}),
-    'brute_rest': (NP, 'Vector/Enemies/slime_block_rest.svg', {'vector': 1, 'height': 330}),
-    'brute_walk_a': (NP, 'Vector/Enemies/slime_block_walk_a.svg', {'vector': 1, 'height': 330}),
-    'brute_walk_b': (NP, 'Vector/Enemies/slime_block_walk_b.svg', {'vector': 1, 'height': 330}),
-    'brute_jump': (NP, 'Vector/Enemies/slime_block_jump.svg', {'vector': 1, 'height': 330}),
-    'walker_a': (RB, 'PNG/Side view/robot_blueDrive1.png', {'vector': 'robots', 'height': 300, 'outline': 8, 'flip': 1}),
-    'walker_b': (RB, 'PNG/Side view/robot_blueDrive2.png', {'vector': 'robots', 'height': 300, 'outline': 8, 'flip': 1}),
-    'colossus_a': (RB, 'PNG/Side view/robot_redDrive1.png', {'vector': 'robots', 'height': 420, 'outline': 10, 'flip': 1}),
-    'colossus_b': (RB, 'PNG/Side view/robot_redDrive2.png', {'vector': 'robots', 'height': 420, 'outline': 10, 'flip': 1}),
-    'drone': (UFO, 'PNG/shipBlue_manned.png', {'height': 250, 'outline': 6}),
-    'colossus_pilot': (UFO, 'PNG/shipPink_manned.png', {'height': 320, 'outline': 7}),
-    'shield_dome': (UFO, 'PNG/dome.png', {'vector': 'ufos', 'height': 520}),
     # Shots and hits.
+    'shield_dome': (UFO, 'PNG/dome.png', {'height': 520}),
     'beam_yellow': (UFO, 'PNG/laserYellow1.png', {}),
     'burst_yellow': (UFO, 'PNG/laserYellow_burst.png', {}),
     'burst_pink': (UFO, 'PNG/laserPink_burst.png', {}),
     'burst_blue': (UFO, 'PNG/laserBlue_burst.png', {}),
     'burst_green': (UFO, 'PNG/laserGreen_burst.png', {}),
     'ring_pink': (UFO, 'PNG/laserPink3.png', {}),
-    # The tower is assembled from industrial parts in the Battle scene.
-    'tw_block': (IND, 'PNG/Retina/platformIndustrial_029.png', {'outline': 4}),
-    'tw_block2': (IND, 'PNG/Retina/platformIndustrial_030.png', {'outline': 4}),
-    'tw_bay': (IND, 'PNG/Retina/platformIndustrial_031.png', {'outline': 4}),
-    'tw_frame_l': (IND, 'PNG/Retina/platformIndustrial_033.png', {'outline': 4}),
-    'tw_frame_r': (IND, 'PNG/Retina/platformIndustrial_034.png', {'outline': 4}),
-    'tw_stripe': (IND, 'PNG/Retina/platformIndustrial_064.png', {'outline': 4}),
-    'tw_pillar': (IND, 'PNG/Retina/platformIndustrial_085.png', {'outline': 4}),
-    'tw_deck': (IND, 'PNG/Retina/platformIndustrial_088.png', {'outline': 4}),
-    'tw_beacon': (IND, 'PNG/Retina/platformIndustrial_040.png', {'outline': 4}),
-    'tw_beacon_blue': (IND, 'PNG/Retina/platformIndustrial_039.png', {'outline': 4}),
-    'tw_beacon_green': (IND, 'PNG/Retina/platformIndustrial_053.png', {'outline': 4}),
-    # The commander on the tower.
-    'cmd_idle': (NP, 'Vector/Characters/character_green_idle.svg', {'vector': 1, 'height': 150}),
-    'cmd_front': (NP, 'Vector/Characters/character_green_front.svg', {'vector': 1, 'height': 150}),
-    'cmd_hit': (NP, 'Vector/Characters/character_green_hit.svg', {'vector': 1, 'height': 150}),
-    'cmd_jump': (NP, 'Vector/Characters/character_green_jump.svg', {'vector': 1, 'height': 150}),
-    'cmd_duck': (NP, 'Vector/Characters/character_green_duck.svg', {'vector': 1, 'height': 150}),
-    # Backgrounds (one per stage) and clouds.
-    **{f'bg_{n}': (NP, f'Vector/Backgrounds/background_color_{n}.svg', {'vector': 1, 'size': 900, 'bg': 1}) for n in ('hills', 'desert', 'mushrooms')},
-    **{f'bgfar_{n}': (NP, f'Vector/Backgrounds/background_fade_{n}.svg', {'vector': 1, 'size': 900, 'bg': 1}) for n in ('hills', 'desert', 'mushrooms')},
-    'bg_clouds': (NP, 'Vector/Backgrounds/background_clouds.svg', {'vector': 1, 'size': 900, 'bg': 1}),
-    # UI.
-    **{f'btn_{c.lower()}': (UI, f'PNG/{c}/Double/button_rectangle_depth_gradient.png', {}) for c in ('Blue', 'Green', 'Red', 'Yellow', 'Grey')},
-    'panel': (UI, 'PNG/Grey/Double/button_square_flat.png', {}),
-    'panel_depth': (UI, 'PNG/Grey/Double/button_square_depth_flat.png', {}),
-    'panel_blue': (UI, 'PNG/Blue/Double/button_square_depth_flat.png', {}),
-    'icon_play': (UI, 'PNG/Extra/Double/icon_play_light.png', {}),
-    'icon_repeat': (UI, 'PNG/Extra/Double/icon_repeat_light.png', {}),
     'icon_check': (UI, 'PNG/Green/Double/icon_checkmark.png', {}),
+}
+# Kaiju (facing left), weapons (facing right), the tower: 1.5x their size on screen.
+for key, n, h in (('k_grimhound', 8, 300), ('k_insectoid', 8, 330), ('k_scourger', 8, 480)):
+    for i in range(n):
+        SPRITES[f'{key}_{i}'] = ('sketchfab', f'{key}_{i}.png', {'render': 1, 'height': h, 'group': key})
+for key, h in (('k_turtle', 380), ('k_wrecker', 330), ('w_autocannon', 150), ('w_emitter', 150), ('w_flamer', 170),
+               ('w_dish', 210), ('w_shieldgen', 170), ('w_drone', 120), ('t_tower', 640)):
+    SPRITES[key] = ('sketchfab', f'{key}.png', {'render': 1, 'height': h, 'gain': 1.4 if key.startswith('w_') else 1})
+
+# City layers per stage theme: (far skyline multiply, far haze colour, haze amount, near multiply).
+THEMES = {
+    'ember': ((1.0, 0.55, 0.4), (70, 28, 22), 0.55, (0.8, 0.45, 0.35)),
+    'toxic': ((0.55, 0.85, 0.5), (24, 46, 30), 0.55, (0.45, 0.6, 0.4)),
+    'storm': ((0.5, 0.6, 1.0), (26, 30, 58), 0.55, (0.45, 0.5, 0.75)),
 }
 
 
@@ -109,15 +83,6 @@ def render_svgs(jobs, scale_for):
         by_scale.setdefault(scale, []).extend([svg, out])
     for scale, args in by_scale.items():
         subprocess.run(['node', os.path.join(ROOT, 'tools', 'art', 'render_svg.mjs'), str(scale), *args], check=True)
-
-
-def svg_size(path):
-    import re
-    s = open(path, encoding='utf8').read(4000)
-    m = re.search(r'viewBox="[\d.\s-]*?\s([\d.]+)\s+([\d.]+)"', s)
-    if m:
-        return float(m.group(1)), float(m.group(2))
-    return float(re.search(r'width="([\d.]+)', s).group(1)), float(re.search(r'height="([\d.]+)', s).group(1))
 
 
 def outline(im, px):
@@ -148,63 +113,90 @@ def fit(im, opt):
     return im.resize((w, h), Image.LANCZOS)
 
 
+def gem(color, icon_png):
+    icon_path, c = GEMS[color]
+    rgb = tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
+    plate = Image.open(os.path.join(TP, PZ, 'PNG/Tiles black/tileBlack_25.png')).convert('RGBA').resize((150, 150), Image.LANCZOS)
+    a = np.asarray(plate).astype(float)
+    a[:, :, :3] = a[:, :, :3] * (0.45 + 0.8 * np.array(rgb) / 255)
+    base = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA')
+    ic = Image.open(icon_png).convert('RGBA')
+    ic.thumbnail((104, 104), Image.LANCZOS)
+    m = ic.split()[3]
+    off = ((150 - ic.width) // 2, (150 - ic.height) // 2)
+    glyph = Image.new('RGBA', ic.size, rgb + (0,))
+    glyph.putalpha(m)
+    glow = Image.new('RGBA', (150, 150), (0, 0, 0, 0))
+    glow.paste(glyph, off, glyph)
+    glow = glow.filter(ImageFilter.GaussianBlur(7))
+    g = np.asarray(glow).copy()
+    g[:, :, 3] = np.clip(g[:, :, 3] * 2.2, 0, 255)
+    base.alpha_composite(Image.fromarray(g))
+    core = Image.new('RGBA', ic.size, tuple(min(255, v // 2 + 128) for v in rgb) + (0,))
+    core.putalpha(m)
+    base.alpha_composite(core, off)
+    return base
+
+
+def city(src, mul, haze_col, haze, width):
+    im = Image.open(src).convert('RGBA')
+    im = im.crop(im.getbbox())
+    im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
+    a = np.asarray(im).astype(float)
+    a[:, :, :3] = a[:, :, :3] * np.array(mul)
+    if haze:
+        a[:, :, :3] = a[:, :, :3] * (1 - haze) + np.array(haze_col) * haze
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA')
+
+
 def main():
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
     os.makedirs(OUT)
     tmp = tempfile.mkdtemp(prefix='towermatch_art_')
+    manifest = {}
 
-    # 1. Vector renders.
-    jobs, rendered = [], {}
-    for key, (pack, rel, opt) in SPRITES.items():
-        if opt.get('vector') == 1:
-            src = os.path.join(TP, pack, rel)
-            w, h = svg_size(src)
-            target = opt.get('height', opt.get('size'))
-            scale = round((target / (h if 'height' in opt else max(w, h))) * 1.25, 2)
-            out = os.path.join(tmp, key + '.png')
-            jobs.append((src, out, scale))
-            rendered[key] = out
-    sheets = {'robots': (RB, 'Vector/vector_robotsSide.svg'), 'ufos': (UFO, 'Vector/vector_spaceships.svg')}
-    for name, (pack, rel) in sheets.items():
-        jobs.append((os.path.join(TP, pack, rel), os.path.join(tmp, f'sheet_{name}.png'), 4))
+    def save(key, im):
+        im.save(os.path.join(OUT, key + '.png'), optimize=True)
+        manifest[key] = f'assets/{key}.png'
+
+    # 1. Vector renders (icons for the gems).
+    jobs = [(os.path.join(TP, GI, icon), os.path.join(tmp, f'icon_{c}.png'), 0.3) for c, (icon, _) in GEMS.items()]
     render_svgs(jobs, None)
+    for c in GEMS:
+        save(f'gem_{c}', gem(c, os.path.join(tmp, f'icon_{c}.png')))
 
-    # 2. Crops from the combined vector sheets, matched against the named PNGs.
-    for name in sheets:
-        refs = [(k, os.path.join(TP, p, r)) for k, (p, r, o) in SPRITES.items() if o.get('vector') == name]
-        if not refs:
-            continue
-        crop_dir = os.path.join(tmp, f'crops_{name}')
-        subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'art', 'extract_vector.py'),
-                        os.path.join(tmp, f'sheet_{name}.png'), crop_dir, *[r for _, r in refs]], check=True)
-        for k, r in refs:
-            p = os.path.join(crop_dir, os.path.basename(r))
-            rendered[k] = p if os.path.exists(p) else r  # fall back to the PNG
+    # 2. Shared crop boxes for animation frames, so they do not jitter.
+    boxes = {}
+    for key, (pack, rel, opt) in SPRITES.items():
+        if opt.get('group'):
+            bb = Image.open(os.path.join(REN, rel)).getbbox()
+            g = boxes.get(opt['group'])
+            boxes[opt['group']] = bb if not g else (min(g[0], bb[0]), min(g[1], bb[1]), max(g[2], bb[2]), max(g[3], bb[3]))
 
     # 3. Process and write.
-    manifest = {}
     for key, (pack, rel, opt) in SPRITES.items():
-        src = rendered.get(key, os.path.join(TP, pack, rel))
+        src = os.path.join(REN, rel) if opt.get('render') else os.path.join(TP, pack, rel)
         im = Image.open(src).convert('RGBA')
-        if not opt.get('bg'):
-            box = im.getbbox()
-            if box:
-                im = im.crop(box)
+        box = boxes.get(opt.get('group')) or im.getbbox()
+        if box:
+            im = im.crop(box)
         im = fit(im, opt)
-        if opt.get('bg') and key != 'bg_clouds':
-            # The landscape SVGs carry a plain white sky; the game draws its own sky.
-            a = np.asarray(im).copy()
-            white = (a[:, :, 0] > 250) & (a[:, :, 1] > 250) & (a[:, :, 2] > 250)
-            a[white, 3] = 0
-            im = Image.fromarray(a, 'RGBA')
+        if opt.get('gain', 1) != 1:
+            a = np.asarray(im).astype(float)
+            a[:, :, :3] = np.clip(a[:, :, :3] * opt['gain'], 0, 255)
+            im = Image.fromarray(a.astype(np.uint8), 'RGBA')
         if opt.get('outline'):
             im = outline(im, opt['outline'])
         if opt.get('flip'):
             im = im.transpose(Image.FLIP_LEFT_RIGHT)
-        path = os.path.join(OUT, key + '.png')
-        im.save(path, optimize=True)
-        manifest[key] = f'assets/{key}.png'
+        save(key, im)
+
+    # 4. City layers per theme.
+    for name, (mul, haze_col, haze, near_mul) in THEMES.items():
+        save(f'bgfar_{name}', city(os.path.join(REN, 'c_skyline.png'), mul, haze_col, haze, 1080))
+        save(f'bgnear_{name}', city(os.path.join(REN, 'c_ruins.png'), [m * 1.6 for m in near_mul], haze_col, 0.1, 1080))
+
     with open(os.path.join(ROOT, 'src', 'asset_manifest.json'), 'w') as f:
         json.dump(manifest, f, indent=1)
         f.write('\n')

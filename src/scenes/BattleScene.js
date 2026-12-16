@@ -4,7 +4,7 @@ import { Board, makeRng, JUNK } from '../core/board.js';
 import { Battle, effectsForStep, weakResist } from '../core/combat.js';
 import {
   W, H, BATTLE_H, CELL, BOARD_X, BOARD_Y, BAR, TOWER, ENEMY, INK, INK_HEX,
-  hex, text, tweenP, wait, button, panel,
+  FONT, hex, text, tweenP, wait, button, panel,
 } from '../layout.js';
 import { chip, landscape } from './LoadoutScene.js';
 
@@ -12,8 +12,17 @@ const cellX = (c) => BOARD_X + c * CELL + CELL / 2;
 const cellY = (r) => BOARD_Y + r * CELL + CELL / 2;
 const typeName = (t) => data.DamageTypes[t].Name.toUpperCase();
 const GEM_SCALE = (CELL - 10) / 150;
-const BAY = 50; // tower module bay size
-const LABEL = { fontFamily: '"Lilita One", Arial', color: INK };
+const LABEL = { fontFamily: FONT, color: '#f3f4f6' };
+// Where each defence system sits on the tower (x, y from the tower's foot; h = height on screen).
+const MOUNTS = {
+  emp: { x: -46, y: -256, h: 100 },
+  cannon: { x: 48, y: -256, h: 70 },
+  laser: { x: 104, y: -150, h: 54, ox: -10 },
+  plasma: { x: 112, y: 6, h: 84 },
+  shield: { x: -92, y: 6, h: 92 },
+  repair: { x: 2, y: -318, h: 58, hover: true },
+};
+const TOWER_H = 260;
 
 export class BattleScene extends Phaser.Scene {
   constructor() {
@@ -62,57 +71,50 @@ export class BattleScene extends Phaser.Scene {
     landscape(this, this.stage.Bg, TOWER.groundY);
     // Board well.
     const g = this.add.graphics();
-    g.fillStyle(0x1b2340, 1).fillRect(0, BATTLE_H, W, H - BATTLE_H);
-    g.fillStyle(INK_HEX, 1).fillRect(0, BATTLE_H - 4, W, 10);
-    g.fillStyle(0x26315a, 1).fillRoundedRect(BOARD_X - 10, BOARD_Y - 10, CELL * 7 + 20, CELL * 7 + 20, 22);
-    g.lineStyle(6, INK_HEX, 1).strokeRoundedRect(BOARD_X - 10, BOARD_Y - 10, CELL * 7 + 20, CELL * 7 + 20, 22);
+    g.fillStyle(0x0b0d12, 1).fillRect(0, BATTLE_H, W, H - BATTLE_H);
+    // Hazard stripes along the top of the console.
+    g.fillStyle(0x000000, 1).fillRect(0, BATTLE_H - 4, W, 16);
+    for (let x = -20; x < W; x += 36) g.fillStyle(0xca8a04, 1).fillTriangle(x, BATTLE_H + 12, x + 18, BATTLE_H + 12, x + 30, BATTLE_H - 4).fillTriangle(x, BATTLE_H + 12, x + 12, BATTLE_H - 4, x + 30, BATTLE_H - 4);
+    g.fillStyle(0x000000, 0.6).fillRect(0, BATTLE_H + 12, W, 4);
+    g.fillStyle(0x141922, 1).fillRect(BOARD_X - 10, BOARD_Y - 10, CELL * 7 + 20, CELL * 7 + 20);
+    g.lineStyle(4, 0x3a4252, 1).strokeRect(BOARD_X - 10, BOARD_Y - 10, CELL * 7 + 20, CELL * 7 + 20);
     for (let r = 0; r < 7; r++)
       for (let c = 0; c < 7; c++)
-        if ((r + c) % 2 === 0) g.fillStyle(0x2f3c6b, 1).fillRoundedRect(BOARD_X + c * CELL + 2, BOARD_Y + r * CELL + 2, CELL - 4, CELL - 4, 12);
-    text(this, W / 2, 30, this.stage.Name.toUpperCase(), 26, '#fde047').setDepth(8);
+        if ((r + c) % 2 === 0) g.fillStyle(0x1a2029, 1).fillRect(BOARD_X + c * CELL + 2, BOARD_Y + r * CELL + 2, CELL - 4, CELL - 4);
+    text(this, W / 2, 30, this.stage.Name.toUpperCase(), 26, '#fdba74').setDepth(8);
     this.waveText = text(this, W / 2, 62, '', 20).setDepth(8);
   }
 
   drawTower() {
     const t = this.add.container(TOWER.x, TOWER.groundY).setDepth(5);
     this.tower = t;
-    // Base: two blocks and a hazard stripe.
-    t.add(this.add.image(-29, 0, 'tw_block2').setOrigin(0.5, 1).setDisplaySize(60, 60));
-    t.add(this.add.image(29, 0, 'tw_block2').setOrigin(0.5, 1).setDisplaySize(60, 60));
-    t.add(this.add.image(0, -56, 'tw_stripe').setOrigin(0.5, 1).setDisplaySize(124, 22));
-    const colBottom = -76;
-    const colH = BAY * this.loadout.length;
-    t.add(this.add.image(-40, colBottom, 'tw_pillar').setOrigin(0.5, 1).setDisplaySize(22, colH + 6));
-    t.add(this.add.image(40, colBottom, 'tw_pillar').setOrigin(0.5, 1).setDisplaySize(22, colH + 6));
-    // One bay per equipped module, first module at the top.
+    t.add(this.add.ellipse(0, 4, 300, 26, 0x000000, 0.45));
+    const body = this.add.image(0, 6, 't_tower').setOrigin(0.5, 1);
+    body.setScale(TOWER_H / body.height);
+    t.add(body);
+    // One weapon or system per equipped module, each on its own mount.
     this.moduleLights = {};
-    this.loadout.forEach((id, i) => {
+    for (const id of this.loadout) {
       const m = data.Modules.find((mm) => mm.id === id);
-      const y = colBottom - colH + BAY / 2 + i * BAY;
-      const bay = this.add.image(0, y, 'tw_bay').setDisplaySize(BAY + 4, BAY + 4);
-      const icon = this.add.image(0, y, `gem_${m.Color}`).setScale((BAY - 14) / 150);
-      t.add([bay, icon]);
-      this.moduleLights[m.Color] = { x: TOWER.x + 30, y: TOWER.groundY + y, bay, icon, mod: m, base: icon.scale };
-    });
-    const top = colBottom - colH;
-    t.add(this.add.image(0, top + 8, 'tw_deck').setOrigin(0.5, 1).setDisplaySize(148, 60));
-    const deckTop = top + 8 - 56;
-    this.beacon = this.add.image(-42, deckTop + 4, 'tw_beacon').setOrigin(0.5, 1).setDisplaySize(52, 43);
-    this.cmd = this.add.image(26, deckTop + 4, 'cmd_idle').setOrigin(0.5, 1).setScale(76 / 150);
-    t.add([this.beacon, this.cmd]);
-    this.beaconScale = this.beacon.scaleY;
-    this.tweens.add({ targets: this.cmd, scaleY: this.cmd.scaleY * 1.04, yoyo: true, repeat: -1, duration: 700, ease: 'Sine.easeInOut' });
-    this.towerTopY = TOWER.groundY + deckTop - 70;
+      const p = MOUNTS[id];
+      const w = this.add.image(p.x, p.y, m.Art).setOrigin(0.5, 1);
+      w.setScale(p.h / w.height);
+      t.add(w);
+      if (p.hover) this.tweens.add({ targets: w, y: p.y - 12, yoyo: true, repeat: -1, duration: 1100, ease: 'Sine.easeInOut' });
+      const muzzle = { x: TOWER.x + p.x + w.displayWidth * 0.42 + (p.ox || 0), y: TOWER.groundY + p.y - p.h * 0.62 };
+      this.moduleLights[m.Color] = { ...muzzle, w, mod: m, base: w.scale, homeX: p.x };
+    }
+    this.towerTopY = TOWER.groundY - TOWER_H - 60;
     // Shield bubble around the whole tower.
     this.shieldDome = this.add.image(TOWER.x, TOWER.groundY + 16, 'shield_dome').setOrigin(0.5, 1)
-      .setDisplaySize(230, -deckTop + 100).setAlpha(0).setDepth(6);
+      .setDisplaySize(330, TOWER_H + 110).setAlpha(0).setDepth(6).setTint(0x7dd3fc).setBlendMode('ADD');
     this.domeScale = this.shieldDome.scaleX;
   }
 
-  setCommander(key, ms = 500) {
-    this.cmd.setTexture(key);
-    if (this.cmdTimer) this.cmdTimer.remove();
-    this.cmdTimer = this.time.delayedCall(ms, () => this.cmd.setTexture('cmd_idle'));
+  // The tower reacts: a jolt when hit, a lift when repaired.
+  towerReact(kind) {
+    if (kind === 'hit') this.tweens.add({ targets: this.tower, x: TOWER.x - 8, yoyo: true, repeat: 2, duration: 45 });
+    else this.tweens.add({ targets: this.tower, y: TOWER.groundY - 6, yoyo: true, duration: 120 });
   }
 
   enemyArt() {
@@ -131,24 +133,25 @@ export class BattleScene extends Phaser.Scene {
     if (!en) return;
     const art = this.enemyArt();
     const hover = art.Hover || 0;
-    const shadow = this.add.ellipse(0, 4, art.Height * 0.9, 22, 0x000000, 0.25);
+    const shadow = this.add.ellipse(0, 4, 300, 24, 0x000000, 0.5);
     const spr = this.add.image(0, -hover, art.Frames[0]).setOrigin(0.5, 1);
-    spr.setScale(art.Height / spr.height);
+    spr.setScale(Math.min(art.Height / spr.height, 350 / spr.width));
+    if (art.Tint) spr.setTint(hex(art.Tint));
     this.enemyBox.add([shadow, spr]);
     this.enemySprite = spr;
-    this.enemyH = art.Height + hover;
+    this.enemyH = spr.displayHeight + hover;
     let f = 0;
     if (art.Frames.length > 1)
       this.animTimer = this.time.addEvent({ delay: 1000 / art.Fps, loop: true, callback: () => spr.setTexture(art.Frames[(++f) % art.Frames.length]) });
     if (hover) this.tweens.add({ targets: spr, y: -hover - 14, yoyo: true, repeat: -1, duration: 900, ease: 'Sine.easeInOut' });
-    else this.tweens.add({ targets: spr, scaleY: spr.scaleY * 1.04, yoyo: true, repeat: -1, duration: 650, ease: 'Sine.easeInOut' });
+    else this.tweens.add({ targets: spr, scaleY: spr.scaleY * 1.03, yoyo: true, repeat: -1, duration: 900, ease: 'Sine.easeInOut' });
 
     // Name, intent bubble and weakness chips live in the HUD layer, not the moving container.
-    const topY = ENEMY.groundY - this.enemyH;
+    // Pinned under the stage title, so the tallest kaiju still fit.
     const name = en.phase === 2 && en.def.Phase2Name ? en.def.Phase2Name : en.name;
-    this.nameText = text(this, ENEMY.x, topY - 94, name.toUpperCase(), 24);
-    this.intentBg = panel(this, ENEMY.x, topY - 52, 260, 46);
-    this.intentText = this.add.text(ENEMY.x, topY - 54, '', { ...LABEL, fontSize: '22px' }).setOrigin(0.5);
+    this.nameText = text(this, ENEMY.x, 104, name.toUpperCase(), 24);
+    this.intentBg = panel(this, ENEMY.x, 146, 260, 46, 0x7f1d1d, 0.9);
+    this.intentText = this.add.text(ENEMY.x, 146, '', { ...LABEL, fontSize: '22px' }).setOrigin(0.5);
     this.chips = this.add.container(0, 0);
     this.hud.add([this.nameText, this.intentBg, this.intentText, this.chips]);
     this.refreshChips();
@@ -175,10 +178,10 @@ export class BattleScene extends Phaser.Scene {
     const en = this.battle.enemy;
     if (!en || !this.intentText || !this.intentText.active) return;
     const it = en.intent;
-    const label = { strike: `ATTACK ${it.Value}`, heavy: `HEAVY ${it.Value}!`, scrap: `SCRAP ×${it.Value}`, repair: `REPAIR +${it.Value}` }[it.Type];
+    const label = { strike: `ATTACK ${it.Value}`, heavy: `RAMPAGE ${it.Value}!`, scrap: `DEBRIS ×${it.Value}`, repair: `REGROW +${it.Value}` }[it.Type];
     const when = en.countdown <= 1 ? 'NOW' : `in ${en.countdown}`;
     this.intentText.setText(`${en.stunned ? 'STUNNED · ' : ''}${label} ${when}`);
-    this.intentText.setColor(it.Type === 'heavy' ? '#ea580c' : it.Type === 'repair' ? '#16a34a' : it.Type === 'scrap' ? '#475569' : '#dc2626');
+    this.intentText.setColor(it.Type === 'heavy' ? '#fb923c' : it.Type === 'repair' ? '#4ade80' : it.Type === 'scrap' ? '#cbd5e1' : '#f87171');
     this.intentBg.setSize(Math.max(200, this.intentText.width + 36), 46);
     this.tweens.killTweensOf([this.intentText, this.intentBg]);
     this.intentText.setScale(1);
@@ -405,13 +408,15 @@ export class BattleScene extends Phaser.Scene {
     const res = this.battle.apply(e);
     const light = this.moduleLights[e.color];
     if (light) {
-      this.tweens.killTweensOf(light.icon);
-      this.tweens.add({ targets: light.icon, scale: { from: light.base * 1.5, to: light.base }, duration: 200 });
-      light.bay.setTint(hex(light.mod.Hex));
-      this.time.delayedCall(220, () => light.bay.clearTint());
+      const w = light.w;
+      w.setTintFill(hex(light.mod.Hex));
+      this.time.delayedCall(70, () => w.active && w.clearTint());
+      if (e.kind === 'damage') {
+        w.x = light.homeX;
+        this.tweens.add({ targets: w, x: light.homeX - 8, yoyo: true, duration: 70 });
+        this.flash(light.x, light.y, 'fx_yellow_6', hex(light.mod.Hex), 0.35);
+      }
     }
-    this.tweens.killTweensOf(this.beacon);
-    this.tweens.add({ targets: this.beacon, scaleY: { from: this.beaconScale * 1.18, to: this.beaconScale }, duration: 160 });
     const { x: ex, y: ey } = this.enemyCentre();
     const from = light ? { x: light.x, y: light.y } : { x: TOWER.x, y: TOWER.groundY - 200 };
 
@@ -421,7 +426,8 @@ export class BattleScene extends Phaser.Scene {
         this.tweens.add({ targets: h, y: h.y - 180 - i * 20, alpha: 0, delay: i * 60, duration: 800, onComplete: () => h.destroy() });
       }
       this.floatText(TOWER.x, this.towerTopY, `+${Math.round(res.value)} HP`, '#4ade80');
-      this.setCommander('cmd_jump', 450);
+      for (let i = 0; i < 6; i++) this.time.delayedCall(i * 60, () => this.flash(TOWER.x + Phaser.Math.Between(-80, 80), TOWER.groundY - Phaser.Math.Between(40, 300), 'fx_yellow_2', 0xfef08a, 0.2));
+      this.towerReact('lift');
     } else if (e.kind === 'shield') {
       this.floatText(TOWER.x, this.towerTopY, `+${Math.round(res.value)} SHIELD`, '#7dd3fc');
       this.drawBars();
@@ -431,16 +437,23 @@ export class BattleScene extends Phaser.Scene {
     } else if (e.kind === 'damage') {
       if (e.type === 'energy') {
         const ang = Phaser.Math.Angle.Between(from.x, from.y, ex, ey);
-        const beam = this.add.image(from.x, from.y, 'beam_yellow').setOrigin(0.5, 0).setDepth(7)
-          .setRotation(ang - Math.PI / 2).setDisplaySize(26, Phaser.Math.Distance.Between(from.x, from.y, ex, ey));
-        this.tweens.add({ targets: beam, alpha: 0, scaleX: 0.1, duration: 300, onComplete: () => beam.destroy() });
+        // Railgun: a white-hot slug trail with a yellow corona.
+        const len = Phaser.Math.Distance.Between(from.x, from.y, ex, ey);
+        const glow = this.add.image(from.x, from.y, 'beam_yellow').setOrigin(0.5, 0).setDepth(7).setBlendMode('ADD')
+          .setRotation(ang - Math.PI / 2).setDisplaySize(30, len);
+        const core = this.add.rectangle(from.x, from.y, len, 4, 0xffffff).setOrigin(0, 0.5).setRotation(ang).setDepth(7);
+        this.tweens.add({ targets: [glow, core], alpha: 0, scaleX: 0.2, duration: 320, onComplete: () => (glow.destroy(), core.destroy()) });
+        this.cameras.main.shake(80, 0.004);
         this.hitEnemy(res, 'burst_yellow', 0xffffff);
       } else if (e.type === 'kinetic') {
         for (let i = 0; i < 3; i++) {
-          const shot = this.add.image(from.x, from.y, 'fx_white_1').setTint(0xa3e635).setScale(0.28).setDepth(7);
+          // Autocannon tracers.
+          const tx = ex + Phaser.Math.Between(-24, 24), ty = ey + Phaser.Math.Between(-30, 30);
+          const shot = this.add.rectangle(from.x, from.y, 26, 5, 0xfef08a).setDepth(7)
+            .setRotation(Phaser.Math.Angle.Between(from.x, from.y, tx, ty));
           this.tweens.add({
-            targets: shot, x: ex + Phaser.Math.Between(-24, 24), y: ey + Phaser.Math.Between(-30, 30), angle: 360,
-            delay: i * 70, duration: 230,
+            targets: shot, x: tx, y: ty,
+            delay: i * 70, duration: 170,
             onComplete: () => {
               shot.destroy();
               if (i === 2) this.hitEnemy(res, 'burst_green', 0xffffff);
@@ -449,8 +462,12 @@ export class BattleScene extends Phaser.Scene {
           });
         }
       } else {
-        // Plasma lob: an arcing fireball.
-        const ball = this.add.image(from.x, from.y, 'fx_yellow_3').setTint(0xf97316).setScale(0.45).setDepth(7);
+        // Napalm: a burning arc that leaves a fire trail.
+        const ball = this.add.image(from.x, from.y, 'fx_yellow_3').setTint(0xf97316).setScale(0.45).setDepth(7).setBlendMode('ADD');
+        const trail = this.add.particles(0, 0, 'fx_white_1', {
+          follow: ball, lifespan: 380, scale: { start: 0.16, end: 0 }, alpha: { start: 0.9, end: 0 },
+          tint: [0xfde047, 0xf97316, 0xdc2626], frequency: 18, blendMode: 'ADD',
+        }).setDepth(7);
         this.tweens.addCounter({
           from: 0, to: 1, duration: 360,
           onUpdate: (tw) => {
@@ -459,11 +476,18 @@ export class BattleScene extends Phaser.Scene {
           },
           onComplete: () => {
             ball.destroy();
+            trail.stop();
+            this.time.delayedCall(400, () => trail.destroy());
             this.hitEnemy(res, 'burst_yellow', 0xf97316);
           },
         });
       }
     } else if (e.kind === 'emp' && this.battle.enemy) {
+      // The dish sends a pulse wave across the field.
+      for (let i = 0; i < 3; i++) {
+        const wave = this.add.ellipse(from.x, from.y, 40, 70).setStrokeStyle(4, 0xe879f9).setDepth(7);
+        this.tweens.add({ targets: wave, x: ex, y: ey, scale: 3, alpha: 0, delay: i * 90, duration: 380, onComplete: () => wave.destroy() });
+      }
       const ring = this.add.image(ex, ey, 'ring_pink').setDepth(7).setScale(1.2);
       this.tweens.add({ targets: ring, scale: 5, alpha: 0, duration: 420, onComplete: () => ring.destroy() });
       this.flash(ex, ey, 'burst_pink', 0xffffff, 0.5);
@@ -484,8 +508,9 @@ export class BattleScene extends Phaser.Scene {
     this.flash(ex, ey, burstKey, tint, res.mult > 1 ? 0.75 : 0.5);
     this.tweens.add({ targets: this.enemyBox, x: ENEMY.x + 12, yoyo: true, duration: 50 });
     const spr = this.enemySprite;
+    const art = this.enemyArt();
     spr.setTintFill(0xffffff);
-    this.time.delayedCall(70, () => spr.active && spr.clearTint());
+    this.time.delayedCall(70, () => spr.active && (art.Tint ? spr.setTint(hex(art.Tint)) : spr.clearTint()));
     const en = this.battle.enemy;
     if (en && en.phaseChanged) {
       en.phaseChanged = false;
@@ -501,7 +526,7 @@ export class BattleScene extends Phaser.Scene {
     this.cameras.main.shake(300, 0.01);
     this.drawEnemy();
     const w = weakResist(data, this.battle.enemy.traits).weak.map(typeName).join(', ');
-    this.floatText(W / 2 + 60, ENEMY.groundY - this.enemyH - 150, `PILOT EJECTS! WEAK TO ${w}`, '#fca5a5', 28);
+    this.floatText(W / 2, Math.max(210, ENEMY.groundY - this.enemyH - 40), `IT'S ENRAGED! WEAK TO ${w}`, '#fca5a5', 28);
   }
 
   async afterMove() {
@@ -529,7 +554,7 @@ export class BattleScene extends Phaser.Scene {
     const a = t.action;
     if (a) {
       if (a.Type === 'stunned') {
-        this.floatText(ENEMY.x, ENEMY.groundY - this.enemyH - 30, 'STUNNED: SKIPS ACTION', '#f9a8d4');
+        this.floatText(ENEMY.x, Math.max(200, ENEMY.groundY - this.enemyH - 30), 'STUNNED: SKIPS ACTION', '#f9a8d4');
       } else {
         await tweenP(this, { targets: this.enemyBox, x: ENEMY.x - 70, yoyo: true, duration: 150, ease: 'Quad.easeIn' });
         if (a.Type === 'strike' || a.Type === 'heavy') {
@@ -538,8 +563,7 @@ export class BattleScene extends Phaser.Scene {
           if (a.absorbed > 0) this.floatText(TOWER.x + 70, TOWER.groundY - 320, `-${a.absorbed} shield`, '#7dd3fc');
           if (a.hpLoss > 0) {
             this.floatText(TOWER.x, TOWER.groundY - 260, `-${a.hpLoss}`, '#f87171', heavy ? 46 : 34);
-            this.setCommander('cmd_hit', 600);
-            this.tweens.add({ targets: this.tower, x: TOWER.x - 8, yoyo: true, repeat: 2, duration: 45 });
+            this.towerReact('hit');
           }
           this.cameras.main.shake(heavy ? 280 : 140, heavy ? 0.014 : 0.006);
           if (heavy) this.cameras.main.flash(160, 255, 80, 60);
@@ -559,7 +583,7 @@ export class BattleScene extends Phaser.Scene {
 
   // Enemy "scrap": crates fly onto the board and turn gems into junk.
   async throwScrap(n) {
-    this.floatText(W / 2, BOARD_Y - 24, `SCRAP: ${n} JUNK CRATES`, '#e2e8f0', 30);
+    this.floatText(W / 2, BOARD_Y - 24, `DEBRIS: ${n} BLOCKED`, '#e2e8f0', 30);
     const { junk, shuffle } = this.board.addJunk(n);
     const { x: ex, y: ey } = this.enemyCentre();
     await Promise.all(junk.map((j, i) => new Promise((done) => {
@@ -590,8 +614,7 @@ export class BattleScene extends Phaser.Scene {
     const { x, y } = this.enemyCentre();
     for (let i = 0; i < 5; i++)
       this.time.delayedCall(i * 80, () => this.flash(x + Phaser.Math.Between(-70, 70), y + Phaser.Math.Between(-70, 70), 'burst_yellow', 0xffffff, 0.6));
-    this.floatText(x, y - 140, 'DESTROYED!', '#fde047', 44);
-    this.setCommander('cmd_jump', 900);
+    this.floatText(x, y - 140, 'KAIJU DOWN!', '#fdba74', 44);
     this.tweens.killTweensOf(this.hud.list);
     this.hud.removeAll(true);
     await tweenP(this, { targets: this.enemyBox, alpha: 0, angle: 25, y: ENEMY.groundY + 30, duration: 500, ease: 'Quad.easeIn' });
@@ -608,7 +631,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   defeat() {
-    this.setCommander('cmd_duck', 100000);
+    this.tweens.add({ targets: this.tower, angle: -4, y: TOWER.groundY + 12, duration: 600, ease: 'Quad.easeIn' });
     this.endOverlay(false);
   }
 
@@ -618,12 +641,15 @@ export class BattleScene extends Phaser.Scene {
     this.add.rectangle(W / 2, H / 2, W, H, 0x0b1020, 0.65).setDepth(50).setInteractive();
     const last = this.stageIndex >= data.Stages.length - 1;
     const box = this.add.container(W / 2, H / 2).setDepth(51);
-    box.add(panel(this, 0, 0, 560, 440, 'panel_depth'));
-    const title = won ? (last ? 'ALL CLEAR!' : 'STAGE CLEAR!') : 'TOWER DOWN';
-    box.add(text(this, 0, -150, title, 56, won ? '#4ade80' : '#f87171'));
-    box.add(this.add.image(0, -40, won ? 'cmd_jump' : 'cmd_hit').setScale(0.75));
+    box.add(panel(this, 0, 0, 560, 440, won ? 0x65a30d : 0xb91c1c));
+    const title = won ? (last ? 'CITY SAVED' : 'SECTOR HELD') : 'TOWER LOST';
+    box.add(text(this, 0, -150, title, 56, won ? '#a3e635' : '#f87171'));
+    const pic = this.add.image(0, 10, 't_tower').setOrigin(0.5, 1);
+    pic.setScale(150 / pic.height);
+    if (!won) pic.setTint(0x3f3f46).setAngle(-12);
+    box.add(pic);
     box.add(this.add.text(0, 52, `${this.moves} moves`, { ...LABEL, fontSize: '28px' }).setOrigin(0.5));
-    if (won && last) box.add(this.add.text(0, 86, 'End of the prototype. Thanks for testing!', { ...LABEL, fontSize: '20px', color: '#64748b' }).setOrigin(0.5));
+    if (won && last) box.add(this.add.text(0, 86, 'End of the prototype. Thanks for testing!', { ...LABEL, fontSize: '20px', color: '#94a3b8' }).setOrigin(0.5));
     const nextStage = won ? (last ? 0 : this.stageIndex + 1) : this.stageIndex;
     const b = button(this, 0, 160, 380, 100, won ? (last ? 'PLAY AGAIN' : 'NEXT STAGE') : 'RETRY', () =>
       this.scene.start('Loadout', { stage: nextStage }), won ? 'green' : 'red');

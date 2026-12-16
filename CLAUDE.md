@@ -18,22 +18,36 @@ A sci-fi match-3 tower battler for mobile portrait. Phaser 3.90 and Vite. Design
   `node tools/sim.mjs 200 greedy`. Current results for the greedy player: stage 1 100%,
   stage 2 ~95%, boss ~68% with the default loadout and ~78% with EMP instead of Shield.
   Keep both loadouts viable.
-- Enemy art is set in `Enemies.<id>.Art` (`Frames`, `Fps`, `Height`, and `Hover` for
-  flyers). The boss also has `Phase2Art` and `Phase2Name`.
+- Enemy art is set in `Enemies.<id>.Art` (`Frames`, `Fps`, `Height`, `Hover` for flyers,
+  `Tint`). The boss also has `Phase2Art` and `Phase2Name`. Enemy ids are the old ones
+  (`swarmling` is the Grimhound, `walker` Shellback, `drone` Razorwing, `brute` Wrecker,
+  `colossus` Scourger); names and art come from data.
+- Each module has an `Art` sprite (`w_*`) placed on the tower by `MOUNTS` in
+  `BattleScene.js`; effects fire from that weapon's muzzle.
+- Kaiju must be original designs: no Pacific Rim, Godzilla or other franchise monsters.
 
 ## Art (no generative AI in shipped content)
-- `art/third_party/<pack>/` holds only the source files we use, plus their licence.
-  `tools/art/build_art.py` (`npm run art`) writes `public/assets/*.png` and
-  `src/asset_manifest.json`. Its steps:
-  - render SVGs with Chromium (`render_svg.mjs`);
-  - cut sprites out of Kenney's combined vector sheets (`extract_vector.py`);
-  - add the shared #353541 outline to the flat packs;
-  - flip robots to face the tower;
-  - make the landscapes' white sky transparent.
-- Record every new shipped file in `art/asset_sources.json`, then run
-  `python3 tools/check_assets.py --release`.
-- The text font is Lilita One (OFL, `@fontsource/lilita-one`). `main.js` waits for it
-  before starting Phaser.
+- **3D:** `art/models.json` lists the Sketchfab models (author, uid, CC BY 4.0) and the
+  render jobs. `tools/art/fetch_models.py` downloads the glTFs into
+  `art/third_party/sketchfab/<key>/`; those are gitignored apart from each `license.txt`.
+  `tools/art/render_3d.py [job ...]` (`pip install bpy`, Cycles on the CPU, about 1 min for
+  everything) renders dark, rim-lit, transparent PNGs into `art/renders/`, which are
+  committed. `rot` turns a model: yaw +90 turns a -Y front to face screen-right. Kaiju
+  face left, weapons face right.
+- **2D:** `tools/art/build_art.py` (`npm run art`) writes `public/assets/*.png` and
+  `src/asset_manifest.json`. It:
+  - composites the gems (Kenney's black tile plus a game-icons.net glyph);
+  - crops the renders, with one crop box per animation so frames don't jitter;
+  - brightens the weapons;
+  - tints the city layers per stage theme (`THEMES`).
+- **UI:** panels and buttons are drawn in code (`layout.js`). Fonts are Russo One (body)
+  and Black Ops One (titles, size 34 and up), both OFL. `main.js` waits for them.
+- **Records:** record every new shipped file in `art/asset_sources.json`, then run
+  `python3 tools/check_assets.py --release`. It also writes CREDITS.md. Credit CC-BY
+  authors in game (`src/credits.js`).
+- **Sketchfab search:** the API token is a proxy-injected network secret for
+  `api.sketchfab.com`, so never write it into files. Check each model's licence (CC0 or
+  CC BY only), that it is the artist's own design (not fan art), and that it has no AI tags.
 
 ## Tests
 - `npm test` (node:test) covers the board and combat rules.

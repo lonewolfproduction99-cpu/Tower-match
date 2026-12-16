@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import data from '../../data/game.json';
 import { weakResist } from '../core/combat.js';
 import { W, H, FONT, INK, text, button, panel, hex } from '../layout.js';
+import { showCredits } from '../credits.js';
 
 const KEY = 'towermatch.loadout';
 
@@ -26,14 +27,36 @@ export function chip(scene, x, y, t, weak, size = 17) {
     .setOrigin(0.5).setPadding(8, 3, 8, 3);
 }
 
-// Sky, far hills and near ground of a stage, sized to the top of the screen.
-export function landscape(scene, bg, groundY, depth = 0) {
-  scene.add.rectangle(0, 0, W, groundY + 40, 0xc5e4fb).setOrigin(0).setDepth(depth);
-  const k = W / 900;
-  scene.add.image(0, groundY - 900 * k * 0.72, 'bg_clouds').setOrigin(0).setScale(k).setAlpha(0.9).setDepth(depth);
-  scene.add.image(0, groundY - 900 * k * 0.86, `bgfar_${bg}`).setOrigin(0).setScale(k).setDepth(depth);
-  // The near layer's ground line sits ~64% down the image.
-  scene.add.image(0, groundY - 900 * k * 0.64, `bg_${bg}`).setOrigin(0).setScale(k).setDepth(depth);
+// Stage themes: sky colour at the top and at the burning horizon.
+const SKY = {
+  ember: [0x07080c, 0x6b2410, 0xff7a2a],
+  toxic: [0x05090a, 0x24401c, 0x9be15d],
+  storm: [0x06070f, 0x2a2c58, 0x9aa6ff],
+};
+
+// Night sky, far skyline, ruined towers and drifting embers, down to groundY.
+export function landscape(scene, theme, groundY, depth = 0) {
+  const [top, horizon, spark] = SKY[theme] || SKY.ember;
+  const g = scene.add.graphics().setDepth(depth);
+  g.fillGradientStyle(top, top, horizon, horizon, 1).fillRect(0, 0, W, groundY);
+  const far = scene.add.image(W / 2, groundY - 60, `bgfar_${theme}`).setOrigin(0.5, 1).setDepth(depth);
+  far.setScale((W * 1.15) / far.width);
+  const near = scene.add.image(W / 2, groundY + 12, `bgnear_${theme}`).setOrigin(0.5, 1).setDepth(depth);
+  near.setScale((W * 1.25) / near.width);
+  // Smoke haze over the ruins, then the rubble ground.
+  const haze = scene.add.graphics().setDepth(depth);
+  haze.fillGradientStyle(horizon, horizon, horizon, horizon, 0, 0, 0.55, 0.55).fillRect(0, groundY - 160, W, 160);
+  haze.fillStyle(0x0b0c10, 1).fillRect(0, groundY, W, 400);
+  haze.fillStyle(horizon, 0.6).fillRect(0, groundY, W, 3);
+  // Embers (or spores, or rain sparks) rising through the scene.
+  scene.add.particles(0, 0, 'fx_white_1', {
+    x: { min: 0, max: W }, y: groundY + 10, lifespan: 5200, speedY: { min: -70, max: -25 }, speedX: { min: -18, max: 18 },
+    scale: { start: 0.07, end: 0 }, alpha: { start: 0.9, end: 0 }, tint: spark, frequency: 160, blendMode: 'ADD',
+  }).setDepth(depth);
+  if (theme === 'storm') {
+    const bolt = scene.add.rectangle(0, 0, W, groundY, 0xc7d2fe, 0).setOrigin(0).setDepth(depth);
+    scene.time.addEvent({ delay: 4200, loop: true, callback: () => scene.tweens.add({ targets: bolt, alpha: { from: 0.28, to: 0 }, duration: 260, ease: 'Cubic.easeOut' }) });
+  }
 }
 
 export class LoadoutScene extends Phaser.Scene {
@@ -49,12 +72,12 @@ export class LoadoutScene extends Phaser.Scene {
     const GROUND = 380 + Math.round((H - 1280) * 0.45);
 
     landscape(this, st.Bg, GROUND);
-    this.add.rectangle(0, GROUND + 40, W, H, 0x1b2340).setOrigin(0);
-    this.add.rectangle(0, GROUND + 40, W, 8, hex('#353541')).setOrigin(0);
+    this.add.rectangle(0, GROUND + 40, W, H, 0x0b0d12).setOrigin(0);
+    this.add.rectangle(0, GROUND + 40, W, 6, 0x3a4252).setOrigin(0);
 
     text(this, W / 2, 56, `STAGE ${stage + 1}`, 30, '#bae6fd');
-    text(this, W / 2, 104, st.Name.toUpperCase(), 48, '#fde047');
-    text(this, W / 2, 156, 'INCOMING', 24, '#ffffff');
+    text(this, W / 2, 104, st.Name.toUpperCase(), 48, '#fdba74');
+    text(this, W / 2, 156, 'KAIJU INBOUND', 24, '#fca5a5');
 
     // Intel: the enemies standing on their ground, with what hurts them.
     const ids = [...new Set(st.Enemies)];
@@ -62,8 +85,8 @@ export class LoadoutScene extends Phaser.Scene {
       const e = data.Enemies[id];
       const x = (W / (ids.length + 1)) * (i + 1);
       const img = this.add.image(x, GROUND + 4, e.Art.Frames[0]).setOrigin(0.5, 1);
-      img.setScale(Math.min(120, e.Art.Height * 0.6) / img.height);
-      if (e.Art.Hover) img.y -= 40;
+      img.setScale(Math.min(140 / img.height, (W / (ids.length + 1)) * 0.95 / img.width));
+      if (e.Art.Hover) img.y -= 30;
       this.tweens.add({ targets: img, scaleY: img.scaleY * 1.05, yoyo: true, repeat: -1, duration: 600 + i * 90, ease: 'Sine.easeInOut' });
       const n = st.Enemies.filter((x2) => x2 === id).length;
       text(this, x, GROUND + 30, `${e.Name}${n > 1 ? ` ×${n}` : ''}`, 22);
@@ -79,7 +102,7 @@ export class LoadoutScene extends Phaser.Scene {
 
     // Module cards.
     const top = GROUND + 190;
-    text(this, W / 2, top, `CHOOSE ${data.LoadoutSlots} MODULES`, 30);
+    text(this, W / 2, top, `ARM ${data.LoadoutSlots} DEFENCE SYSTEMS`, 26);
     this.countText = text(this, W / 2, top + 36, '', 22);
     this.cards = data.Modules.map((m, i) => this.card(190 + (i % 2) * 340, top + 120 + Math.floor(i / 2) * 138, m));
 
@@ -88,30 +111,33 @@ export class LoadoutScene extends Phaser.Scene {
       this.scene.start('Battle', { stage: this.stage, loadout: data.Modules.filter((m) => this.picked.has(m.id)).map((m) => m.id) });
     }, 'green');
     this.deploy.setData('tag', 'deploy');
-    text(this, W / 2, H - 34, 'Art by Kenney.nl (CC0) · Font Lilita One (OFL)', 15, '#94a3b8', { strokeThickness: 0 });
+    const cr = text(this, W / 2, H - 34, 'CREDITS', 18, '#94a3b8', { strokeThickness: 0 }).setPadding(30, 8, 30, 8);
+    cr.setInteractive({ useHandCursor: true }).on('pointerup', () => showCredits(this));
+    cr.setData('tag', 'credits');
     this.refresh();
   }
 
   card(cx, cy, m) {
     const c = this.add.container(cx, cy);
-    const bg = panel(this, 0, 0, 316, 122);
-    const icon = this.add.image(-112, 0, `gem_${m.Color}`).setScale(0.6);
-    const name = this.add.text(-62, -24, m.Name, { fontFamily: FONT, fontSize: '24px', color: INK }).setOrigin(0, 0.5);
+    const bg = panel(this, 0, 0, 316, 122, hex(m.Hex));
+    const art = this.add.image(-104, 6, m.Art);
+    art.setScale(Math.min(96 / art.width, 92 / art.height));
+    const icon = this.add.image(-136, -36, `gem_${m.Color}`).setScale(0.3);
+    const name = this.add.text(-42, -24, m.Name, { fontFamily: FONT, fontSize: '21px', color: '#e5e7eb' }).setOrigin(0, 0.5);
     const what = m.Kind === 'damage' ? `${data.DamageTypes[m.Type].Name} damage`
-      : m.Kind === 'heal' ? 'Repairs the tower' : m.Kind === 'shield' ? 'Shield bubble' : 'Delays & stuns';
-    const sub = this.add.text(-62, 14, what, {
-      fontFamily: FONT, fontSize: '20px', color: m.Type ? data.DamageTypes[m.Type].Color : '#64748b',
-      stroke: m.Type ? INK : undefined, strokeThickness: m.Type ? 3 : 0,
+      : m.Kind === 'heal' ? 'Repairs the tower' : m.Kind === 'shield' ? 'Energy shield' : 'Delays & stuns';
+    const sub = this.add.text(-42, 14, what, {
+      fontFamily: FONT, fontSize: '18px', color: m.Type ? data.DamageTypes[m.Type].Color : '#94a3b8',
     }).setOrigin(0, 0.5);
-    const check = this.add.image(132, -36, 'icon_check').setScale(0.55);
-    c.add([bg, icon, name, sub, check]);
+    const check = this.add.image(136, -38, 'icon_check').setScale(0.5);
+    c.add([bg, art, icon, name, sub, check]);
     c.setSize(316, 122).setInteractive({ useHandCursor: true });
     c.draw = () => {
       const on = this.picked.has(m.id);
-      bg.setTint(on ? 0xffffff : 0x8b93a7);
-      c.setAlpha(on ? 1 : 0.72);
+      bg.setStrokeStyle(3, on ? hex(m.Hex) : 0x3a4252).setFillStyle(on ? 0x1c2330 : 0x11151c);
+      c.setAlpha(on ? 1 : 0.6);
       check.setVisible(on);
-      icon.setScale(on ? 0.6 : 0.5);
+      art.setTint(on ? 0xffffff : 0x9ca3af);
     };
     c.on('pointerup', () => {
       if (this.picked.has(m.id)) this.picked.delete(m.id);

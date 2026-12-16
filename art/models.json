@@ -1,0 +1,270 @@
+{
+ "_note": "Sources are human-made Sketchfab models (CC-BY-4.0). tools/art/fetch_models.py downloads them; tools/art/render_3d.py renders the jobs below into art/renders/.",
+ "sources": {
+  "apartment": {
+   "uid": "05229ac1d1f94e6c8cacaad91110c602",
+   "title": "LOW POLY - SOVIET  APARTMENT BUILDING 8K",
+   "author": "Colin.Greenall",
+   "author_url": "https://sketchfab.com/Colin.Greenall",
+   "url": "https://sketchfab.com/3d-models/low-poly-soviet-apartment-building-8k-05229ac1d1f94e6c8cacaad91110c602",
+   "license": "CC-BY-4.0"
+  },
+  "autocannon": {
+   "uid": "17840b0ce9754d78b0610e525a7a7ef5",
+   "title": "Sentry Turret - 'Darwin' Auto Cannon",
+   "author": "seangorman",
+   "author_url": "https://sketchfab.com/seangorman",
+   "url": "https://sketchfab.com/3d-models/sentry-turret-darwin-auto-cannon-17840b0ce9754d78b0610e525a7a7ef5",
+   "license": "CC-BY-4.0"
+  },
+  "dish": {
+   "uid": "4be56951da39429a963ee12140bbff57",
+   "title": "Satellite Comms",
+   "author": "Duane's Mind",
+   "author_url": "https://sketchfab.com/duanesmind",
+   "url": "https://sketchfab.com/3d-models/satellite-comms-4be56951da39429a963ee12140bbff57",
+   "license": "CC-BY-4.0"
+  },
+  "emitter": {
+   "uid": "bf2e1a087adb4628a376ffbed17c41ff",
+   "title": "SCIFI GENERATOR",
+   "author": "Cinnamine3D",
+   "author_url": "https://sketchfab.com/LordCinn",
+   "url": "https://sketchfab.com/3d-models/scifi-generator-bf2e1a087adb4628a376ffbed17c41ff",
+   "license": "CC-BY-4.0"
+  },
+  "flamedrone": {
+   "uid": "6bc6e70b2c6b467d95f4d7e1756e116f",
+   "title": "Flamethrower Drone",
+   "author": "Jonas Prunskus",
+   "author_url": "https://sketchfab.com/JPrun",
+   "url": "https://sketchfab.com/3d-models/flamethrower-drone-6bc6e70b2c6b467d95f4d7e1756e116f",
+   "license": "CC-BY-4.0"
+  },
+  "grimhound": {
+   "uid": "417f6ff2d90043a7ab061d560801be93",
+   "title": "Grimhound Rig",
+   "author": "DM-913",
+   "author_url": "https://sketchfab.com/SuperKapoo913",
+   "url": "https://sketchfab.com/3d-models/grimhound-rig-417f6ff2d90043a7ab061d560801be93",
+   "license": "CC-BY-4.0"
+  },
+  "insectoid": {
+   "uid": "01323e4b2563430f9da85cd255b6e176",
+   "title": "Insectoid Monster Rig",
+   "author": "DM-913",
+   "author_url": "https://sketchfab.com/SuperKapoo913",
+   "url": "https://sketchfab.com/3d-models/insectoid-monster-rig-01323e4b2563430f9da85cd255b6e176",
+   "license": "CC-BY-4.0"
+  },
+  "ruins": {
+   "uid": "fc251a699395458ebc6063f4f0452029",
+   "title": "Post-apocalyptic buildings",
+   "author": "Helindu",
+   "author_url": "https://sketchfab.com/Helindu",
+   "url": "https://sketchfab.com/3d-models/post-apocalyptic-buildings-fc251a699395458ebc6063f4f0452029",
+   "license": "CC-BY-4.0"
+  },
+  "scourger": {
+   "uid": "deb9b27965064f85a7f482599f5a69a8",
+   "title": "Scourger Rig",
+   "author": "DM-913",
+   "author_url": "https://sketchfab.com/SuperKapoo913",
+   "url": "https://sketchfab.com/3d-models/scourger-rig-deb9b27965064f85a7f482599f5a69a8",
+   "license": "CC-BY-4.0"
+  },
+  "shieldgen": {
+   "uid": "e69f4eeaf4034cd2aee03b89396d1882",
+   "title": "Sci-Fi Shield Generator",
+   "author": "Harri Snellman",
+   "author_url": "https://sketchfab.com/rivetech",
+   "url": "https://sketchfab.com/3d-models/sci-fi-shield-generator-e69f4eeaf4034cd2aee03b89396d1882",
+   "license": "CC-BY-4.0"
+  },
+  "skyline": {
+   "uid": "b0035b8713b048bb8ddf311ee67c28c8",
+   "title": "Low Poly Night City Building Skyline",
+   "author": "99.Miles",
+   "author_url": "https://sketchfab.com/99.Miles",
+   "url": "https://sketchfab.com/3d-models/low-poly-night-city-building-skyline-b0035b8713b048bb8ddf311ee67c28c8",
+   "license": "CC-BY-4.0"
+  },
+  "supportdrone": {
+   "uid": "1839a4af10684320bdbc53ee9fd67f07",
+   "title": "Support_Drone_concept",
+   "author": "Leksandr",
+   "author_url": "https://sketchfab.com/leksandr",
+   "url": "https://sketchfab.com/3d-models/support-drone-concept-1839a4af10684320bdbc53ee9fd67f07",
+   "license": "CC-BY-4.0"
+  },
+  "turtle": {
+   "uid": "f8fbbd4a2f05416288e4f7836ec61a11",
+   "title": "Turtle Kaiju",
+   "author": "MightyPinecone",
+   "author_url": "https://sketchfab.com/Mighty.Pinecone",
+   "url": "https://sketchfab.com/3d-models/turtle-kaiju-f8fbbd4a2f05416288e4f7836ec61a11",
+   "license": "CC-BY-4.0"
+  },
+  "wrecker": {
+   "uid": "b28e112b6cd9420f92b2940cc32144c9",
+   "title": "Creature \"Wrecker\"",
+   "author": "ImADefaultCube117",
+   "author_url": "https://sketchfab.com/20193dd085",
+   "url": "https://sketchfab.com/3d-models/creature-wrecker-b28e112b6cd9420f92b2940cc32144c9",
+   "license": "CC-BY-4.0"
+  }
+ },
+ "renders": {
+  "k_grimhound": {
+   "model": "grimhound",
+   "rot": [
+    0,
+    0,
+    240
+   ],
+   "px": 560,
+   "rig": "kaiju",
+   "action": "Idle",
+   "frames": 8
+  },
+  "k_insectoid": {
+   "model": "insectoid",
+   "rot": [
+    0,
+    0,
+    300
+   ],
+   "px": 560,
+   "rig": "kaiju",
+   "action": "Prowl",
+   "frames": 8
+  },
+  "k_turtle": {
+   "model": "turtle",
+   "rot": [
+    0,
+    0,
+    70
+   ],
+   "px": 560,
+   "rig": "kaiju"
+  },
+  "k_wrecker": {
+   "model": "wrecker",
+   "rot": [
+    0,
+    0,
+    300
+   ],
+   "px": 560,
+   "rig": "kaiju"
+  },
+  "k_scourger": {
+   "model": "scourger",
+   "rot": [
+    0,
+    0,
+    240
+   ],
+   "px": 640,
+   "rig": "kaiju",
+   "action": "Idle",
+   "frames": 8
+  },
+  "w_autocannon": {
+   "model": "autocannon",
+   "rot": [
+    0,
+    0,
+    20
+   ],
+   "px": 320,
+   "rig": "machine"
+  },
+  "w_emitter": {
+   "model": "emitter",
+   "rot": [
+    0,
+    0,
+    70
+   ],
+   "px": 320,
+   "rig": "machine"
+  },
+  "w_flamer": {
+   "model": "flamedrone",
+   "rot": [
+    0,
+    0,
+    70
+   ],
+   "px": 320,
+   "rig": "machine"
+  },
+  "w_dish": {
+   "model": "dish",
+   "rot": [
+    0,
+    0,
+    70
+   ],
+   "px": 320,
+   "rig": "machine"
+  },
+  "w_shieldgen": {
+   "model": "shieldgen",
+   "rot": [
+    0,
+    0,
+    30
+   ],
+   "px": 320,
+   "rig": "machine"
+  },
+  "w_drone": {
+   "model": "supportdrone",
+   "rot": [
+    0,
+    0,
+    20
+   ],
+   "px": 320,
+   "rig": "machine"
+  },
+  "t_tower": {
+   "model": "apartment",
+   "rot": [
+    0,
+    0,
+    12
+   ],
+   "px": 700,
+   "rig": "machine",
+   "tilt": 6
+  },
+  "c_skyline": {
+   "model": "skyline",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "px": 1400,
+   "rig": "city",
+   "tilt": 2,
+   "pad": 1.0
+  },
+  "c_ruins": {
+   "model": "ruins",
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "px": 1400,
+   "rig": "city",
+   "tilt": 2,
+   "pad": 1.0
+  }
+ }
+}

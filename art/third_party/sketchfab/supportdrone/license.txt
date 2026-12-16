@@ -1,0 +1,11 @@
+Model Information:
+* title:	Support_Drone_concept
+* source:	https://sketchfab.com/3d-models/support-drone-concept-1839a4af10684320bdbc53ee9fd67f07
+* author:	Leksandr (https://sketchfab.com/leksandr)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Support_Drone_concept" (https://sketchfab.com/3d-models/support-drone-concept-1839a4af10684320bdbc53ee9fd67f07) by Leksandr (https://sketchfab.com/leksandr) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

@@ -12,8 +12,9 @@
     "art": "python3 tools/art/build_art.py"
   },
   "dependencies": {
-    "phaser": "3.90.0",
-    "@fontsource/lilita-one": "^5.3.1"
+    "@fontsource/black-ops-one": "^5.3.1",
+    "@fontsource/russo-one": "^5.3.1",
+    "phaser": "3.90.0"
   },
   "devDependencies": {
     "vite": "^8.4.4"

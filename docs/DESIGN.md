@@ -139,30 +139,37 @@ per fight.
 
 ## Art
 
-Cartoon style: thick dark outlines, flat bright colours, daytime alien worlds.
+Dark post-apocalyptic kaiju theme: a burning night city, original giant monsters, and a
+last fortified tower bristling with real weapons.
 
 - **The rule:** no generative AI in anything players see or hear, the same rule as Last
   Knight.
-- **Current art:** Kenney's CC0 packs (human-made). `tools/art/build_art.py` builds
-  `public/assets/` from `art/third_party/`. It renders the SVGs, cuts sprites out of the
-  vector sheets, and adds the shared dark outline to the flat packs so everything matches.
+- **Current art:** human-made Sketchfab models (CC BY 4.0, listed in `art/models.json`)
+  rendered in Blender with moonlight and a fire rim light. Kenney CC0 particles, and
+  game-icons.net (CC BY 3.0) glyphs on the gems.
 - **Records:** every shipped file is listed in `art/asset_sources.json`, and
-  `tools/check_assets.py --release` checks it.
+  `tools/check_assets.py --release` checks it. The game has a credits screen.
 - **Cast:**
-  - Tower: industrial parts, one module bay per equipped gem.
-  - Commander: a green alien on the tower deck. Jumps on heals and kills, flinches when
-    hit.
-  - Enemies: Spike Slime, Crawler Bot, Saucer Drone, Block Brute, and the Siege Colossus.
-    At half HP the Colossus's shell breaks and the pilot flies on in a pink UFO with new
-    weaknesses.
-- **Stage landscapes:** hills, desert, mushrooms.
+  - Tower: a fortified apartment block. Each equipped system has its own mount:
+    - autocannon (kinetic, tracers);
+    - railgun emitter (energy, slug trail);
+    - napalm walker (thermal, burning arc);
+    - shield generator (a dome);
+    - repair drone (sparks);
+    - EMP dish (a pulse wave).
+  - Kaiju (all original designs):
+    - Grimhound;
+    - Shellback (armored);
+    - Razorwing (flier);
+    - Wrecker (armored brute);
+    - the Scourger boss, which turns enraged in phase 2 with new weaknesses.
+- **Stages:** Outer Districts (ember sky), Dead Harbor (toxic green), Ground Zero (storm
+  with lightning).
 - **Replacing art:** your own art can replace any sprite with the same key. Put the source
   in `art/`, add an `owner` entry, and rebuild.
 
 ## Open questions
 
-- Should the tower have its own sprite per module (a cannon, a dish), or a single tower
-  with coloured lights?
 - How many enemies should a stage have before it starts to drag? Play-test this.
 - Should shields decay between enemy turns, or only be capped? The prototype only caps
   them.

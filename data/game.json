@@ -32,19 +32,19 @@
   },
   "Traits": {
     "plated": {
-      "Name": "Plated",
+      "Name": "Armored",
       "kinetic": 0.5,
       "energy": 1,
       "thermal": 1.5
     },
     "shielded": {
-      "Name": "Shielded",
+      "Name": "Molten",
       "kinetic": 1,
       "energy": 1.5,
       "thermal": 0.5
     },
     "organic": {
-      "Name": "Organic",
+      "Name": "Soft Flesh",
       "kinetic": 1.5,
       "energy": 0.5,
       "thermal": 1
@@ -53,28 +53,31 @@
   "Modules": [
     {
       "id": "repair",
-      "Name": "Repair Drones",
+      "Name": "Repair Drone",
       "Color": "red",
       "Hex": "#dc2626",
       "Kind": "heal",
-      "Power": 2
+      "Power": 2,
+      "Art": "w_drone"
     },
     {
       "id": "shield",
-      "Name": "Shield Projector",
+      "Name": "Shield Generator",
       "Color": "blue",
       "Hex": "#0ea5e9",
       "Kind": "shield",
-      "Power": 4
+      "Power": 4,
+      "Art": "w_shieldgen"
     },
     {
       "id": "laser",
-      "Name": "Pulse Laser",
+      "Name": "Railgun Emitter",
       "Color": "yellow",
       "Hex": "#facc15",
       "Kind": "damage",
       "Type": "energy",
-      "Power": 6
+      "Power": 6,
+      "Art": "w_emitter"
     },
     {
       "id": "cannon",
@@ -83,24 +86,27 @@
       "Hex": "#65a30d",
       "Kind": "damage",
       "Type": "kinetic",
-      "Power": 6
+      "Power": 6,
+      "Art": "w_autocannon"
     },
     {
       "id": "plasma",
-      "Name": "Plasma Torch",
+      "Name": "Napalm Walker",
       "Color": "orange",
       "Hex": "#f97316",
       "Kind": "damage",
       "Type": "thermal",
-      "Power": 6
+      "Power": 6,
+      "Art": "w_flamer"
     },
     {
       "id": "emp",
-      "Name": "EMP Emitter",
+      "Name": "EMP Dish",
       "Color": "pink",
       "Hex": "#ec4899",
       "Kind": "emp",
-      "Power": 1
+      "Power": 1,
+      "Art": "w_dish"
     }
   ],
   "DefaultLoadout": [
@@ -113,7 +119,7 @@
   "LoadoutSlots": 5,
   "Enemies": {
     "swarmling": {
-      "Name": "Spike Slime",
+      "Name": "Grimhound",
       "Hp": 260,
       "Traits": [
         "organic"
@@ -133,15 +139,21 @@
       ],
       "Art": {
         "Frames": [
-          "swarmling_walk_a",
-          "swarmling_walk_b"
+          "k_grimhound_0",
+          "k_grimhound_1",
+          "k_grimhound_2",
+          "k_grimhound_3",
+          "k_grimhound_4",
+          "k_grimhound_5",
+          "k_grimhound_6",
+          "k_grimhound_7"
         ],
-        "Fps": 4,
-        "Height": 150
+        "Fps": 8,
+        "Height": 230
       }
     },
     "walker": {
-      "Name": "Crawler Bot",
+      "Name": "Shellback",
       "Hp": 380,
       "Traits": [
         "plated"
@@ -166,15 +178,14 @@
       ],
       "Art": {
         "Frames": [
-          "walker_a",
-          "walker_b"
+          "k_turtle"
         ],
-        "Fps": 6,
-        "Height": 175
+        "Fps": 1,
+        "Height": 300
       }
     },
     "drone": {
-      "Name": "Saucer Drone",
+      "Name": "Razorwing",
       "Hp": 320,
       "Traits": [
         "shielded"
@@ -194,15 +205,22 @@
       ],
       "Art": {
         "Frames": [
-          "drone"
+          "k_insectoid_0",
+          "k_insectoid_1",
+          "k_insectoid_2",
+          "k_insectoid_3",
+          "k_insectoid_4",
+          "k_insectoid_5",
+          "k_insectoid_6",
+          "k_insectoid_7"
         ],
-        "Fps": 1,
-        "Height": 165,
-        "Hover": 120
+        "Fps": 10,
+        "Height": 300,
+        "Hover": 60
       }
     },
     "brute": {
-      "Name": "Block Brute",
+      "Name": "Wrecker",
       "Hp": 560,
       "Traits": [
         "organic",
@@ -228,17 +246,14 @@
       ],
       "Art": {
         "Frames": [
-          "brute_walk_a",
-          "brute_rest",
-          "brute_walk_b",
-          "brute_rest"
+          "k_wrecker"
         ],
-        "Fps": 4,
-        "Height": 200
+        "Fps": 1,
+        "Height": 290
       }
     },
     "colossus": {
-      "Name": "Siege Colossus",
+      "Name": "Scourger",
       "Hp": 1400,
       "Traits": [
         "plated",
@@ -274,48 +289,61 @@
       ],
       "Art": {
         "Frames": [
-          "colossus_a",
-          "colossus_b"
+          "k_scourger_0",
+          "k_scourger_1",
+          "k_scourger_2",
+          "k_scourger_3",
+          "k_scourger_4",
+          "k_scourger_5",
+          "k_scourger_6",
+          "k_scourger_7"
         ],
-        "Fps": 5,
-        "Height": 260
+        "Fps": 7,
+        "Height": 370
       },
-      "Phase2Name": "Colossus Pilot",
+      "Phase2Name": "Scourger Unbound",
       "Phase2Art": {
         "Frames": [
-          "colossus_pilot"
+          "k_scourger_0",
+          "k_scourger_1",
+          "k_scourger_2",
+          "k_scourger_3",
+          "k_scourger_4",
+          "k_scourger_5",
+          "k_scourger_6",
+          "k_scourger_7"
         ],
-        "Fps": 1,
-        "Height": 190,
-        "Hover": 140
+        "Fps": 12,
+        "Height": 390,
+        "Tint": "#ff8a7a"
       }
     }
   },
   "Stages": [
     {
-      "Name": "Outpost Perimeter",
+      "Name": "Outer Districts",
       "Enemies": [
         "swarmling",
         "swarmling",
         "walker"
       ],
-      "Bg": "hills"
+      "Bg": "ember"
     },
     {
-      "Name": "Relay Ridge",
+      "Name": "Dead Harbor",
       "Enemies": [
         "drone",
         "walker",
         "brute"
       ],
-      "Bg": "desert"
+      "Bg": "toxic"
     },
     {
-      "Name": "The Colossus",
+      "Name": "Ground Zero",
       "Enemies": [
         "colossus"
       ],
-      "Bg": "mushrooms"
+      "Bg": "storm"
     }
   ]
 }

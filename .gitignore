@@ -2,3 +2,6 @@ node_modules/
 dist/
 *.log
 .DS_Store
+# Downloaded glTF sources (large); fetch with tools/art/fetch_models.py. Licences are kept.
+art/third_party/sketchfab/*/*
+!art/third_party/sketchfab/*/license.txt
